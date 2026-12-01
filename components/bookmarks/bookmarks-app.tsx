@@ -55,7 +55,7 @@ import {
   toSearchHit,
 } from "@/lib/bookmark-filters";
 import { normalizeBookmarkPayload } from "@/lib/xrelay-archive";
-import { searchViaWorker, SearchQuotaError } from "@/lib/search-client";
+import { searchViaWorker, SearchQuotaError, warmSearch } from "@/lib/search-client";
 
 const FAVORITES_KEY = "agentic-engineer-bookmarks:favorites";
 const SEARCH_DEBOUNCE_MS = 350;
@@ -232,6 +232,9 @@ export function BookmarksApp() {
   const savedCount = useSavedDigests().data?.length ?? 0;
   const savedChatsCount = useSavedChats().data?.length ?? 0;
   const syncHealth = useSyncHealth();
+
+  // Load the search index into the server's function instance before the first query.
+  useEffect(() => warmSearch(), []);
 
   useEffect(() => {
     let alive = true;
@@ -879,6 +882,7 @@ export function BookmarksApp() {
                 <input
                   ref={floatingRef}
                   value={query}
+                  onFocus={warmSearch}
                   onChange={(event) => setQuery(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Escape") {
@@ -1007,6 +1011,7 @@ export function BookmarksApp() {
               id="hero-search"
               ref={searchRef}
               value={query}
+              onFocus={warmSearch}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {

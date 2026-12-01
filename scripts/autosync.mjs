@@ -466,24 +466,30 @@ async function runChecks() {
     }
   }
 
-  // Live Worker
+  // Search relay: the live search engine runs on Vercel and needs two things from the Worker — the
+  // published index files (/data) and the models (/ai/*). A burst of calls catches the failure that
+  // once went unnoticed for days (Workers Free CPU limit, error 1102), not just a single lucky request.
   const secret = env.SEARCH_PROXY_SECRET ?? readRepoEnvLocal().SEARCH_PROXY_SECRET;
-  if (!config.workerUrl) add("warn", "Live Worker", "workerUrl not set — publishes aren't verified", "npm run autosync -- install --worker-url https://bookmark-search.<sub>.workers.dev");
-  else if (!secret) add("warn", "Live Worker", "no SEARCH_PROXY_SECRET (env file or .env.local) — publishes aren't verified");
+  if (!config.workerUrl) add("warn", "Search relay", "workerUrl not set — publishes aren't verified", "npm run autosync -- install --worker-url https://bookmark-search.<sub>.workers.dev");
+  else if (!secret) add("warn", "Search relay", "no SEARCH_PROXY_SECRET (env file or .env.local) — can't check it");
   else {
+    const base = config.workerUrl.replace(/\/+$/, "");
+    const headers = { "x-proxy-secret": secret };
     try {
-      const res = await fetch(`${config.workerUrl.replace(/\/+$/, "")}/search`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-proxy-secret": secret },
-        body: JSON.stringify({ query: "agent", precision: "exact", limit: 3 }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      const version = res.headers.get("x-data-version");
-      if (!res.ok) add("error", "Live Worker", `/search answered HTTP ${res.status}`, "npm run deploy:worker");
-      else if (!version) add("warn", "Live Worker", "search works, but the Worker predates versioned data", "npm run deploy:worker");
-      else add("ok", "Live Worker", `search works · serving data v${version}`);
+      const res = await fetch(`${base}/data/manifest.json`, { headers, signal: AbortSignal.timeout(30_000) });
+      const version = res.ok ? (await res.json()).version : null;
+      const calls = await Promise.all(
+        ["agent", "design system", "speech to text", "local model", "mcp"].flatMap((q) => [
+          fetch(`${base}/ai/embed`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ texts: [q] }), signal: AbortSignal.timeout(30_000) }).then((r) => r.status, () => 0),
+          fetch(`${base}/ai/rerank`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ query: q, contexts: [{ text: "a" }, { text: "b" }] }), signal: AbortSignal.timeout(30_000) }).then((r) => r.status, () => 0),
+        ]),
+      );
+      const failed = calls.filter((status) => status !== 200);
+      if (!version) add("error", "Search relay", `manifest.json answered HTTP ${res.status}`, "npm run deploy:worker");
+      else if (failed.length) add("error", "Search relay", `${failed.length}/${calls.length} model calls failed (HTTP ${[...new Set(failed)].join(", ")})`, "npm run deploy:worker; check `wrangler tail bookmark-search`");
+      else add("ok", "Search relay", `serving data v${version} · ${calls.length}/${calls.length} model calls ok`);
     } catch (err) {
-      add("error", "Live Worker", `unreachable (${err?.cause?.code ?? err.message})`);
+      add("error", "Search relay", `unreachable (${err?.cause?.code ?? err.message})`);
     }
   }
 

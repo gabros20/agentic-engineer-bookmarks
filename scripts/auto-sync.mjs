@@ -462,25 +462,33 @@ async function verifyPublish(env, version) {
     log("publish verification skipped (set workerUrl in config + SEARCH_PROXY_SECRET to enable)");
     return;
   }
+  // The live search engine (Vercel, lib/server/search-engine.ts) loads whatever manifest.json the
+  // Worker's /data relay serves, re-checking it once a minute. So "live" = the relay hands out the new
+  // manifest AND the relay's embedding route answers (the two things the engine needs).
+  const base = config.workerUrl.replace(/\/+$/, "");
+  const headers = { "x-proxy-secret": secret };
   const deadline = Date.now() + 3 * MIN;
   let served = null;
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`${config.workerUrl.replace(/\/+$/, "")}/search`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-proxy-secret": secret },
-        body: JSON.stringify({ query: "agent", precision: "exact", limit: 3 }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      served = res.headers.get("x-data-version");
-      if (res.ok && served === version) return log(`✓ live Worker serves v${version}`);
-      if (!res.ok) served = `HTTP ${res.status}`;
+      const res = await fetch(`${base}/data/manifest.json`, { headers, signal: AbortSignal.timeout(30_000) });
+      served = res.ok ? (await res.json()).version : `HTTP ${res.status}`;
+      if (served === version) {
+        const embed = await fetch(`${base}/ai/embed`, {
+          method: "POST",
+          headers: { ...headers, "content-type": "application/json" },
+          body: JSON.stringify({ texts: ["agent"] }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (embed.ok) return log(`✓ search relay serves v${version} (live within a minute)`);
+        served = `v${version}, but /ai/embed answered HTTP ${embed.status}`;
+      }
     } catch (err) {
       served = err?.cause?.code ?? err.name;
     }
     await new Promise((r) => setTimeout(r, 15_000));
   }
-  warn(`live Worker still answers ${served ?? "nothing"} instead of v${version} — is the latest Worker deployed? (npm run deploy:worker)`);
+  warn(`search relay answers ${served ?? "nothing"} instead of v${version} — is the latest Worker deployed? (npm run deploy:worker)`);
 }
 
 /** sync-status.json in R2: when this sync last succeeded. Written on every success, even when nothing

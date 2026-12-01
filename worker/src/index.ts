@@ -1,30 +1,28 @@
-// Cloudflare search Worker (T2). Server-side semantic + rerank pipeline over the bge-m3
-// index, mirroring the client pipeline in components/bookmarks-app.tsx but with the model
-// calls swapped to the Workers AI bindings. Ranking math is REUSED from lib/* (one source of
-// truth — run.md), never reimplemented here.
+// Cloudflare search Worker. Since Dec 2026 the LIVE search runs on Vercel (lib/server/search-engine.ts):
+// on Workers Free a request gets ~10 ms of CPU and the ranking needs far more, so /search died with
+// error 1102. This Worker is now mostly a thin, low-CPU relay for the Vercel engine:
 //
-//   POST /search  { query, precision:"exact"|"broad", rewrites?: string[], limit?: number }
-//              -> { results: [{ id, score }], phase: "reranked" }
-//   OPTIONS /search -> CORS preflight
-//   POST /embed  -> batch bge-m3 embeddings (kept from the T0/T1 spike; used by embed-bge.mjs)
+//   GET  /data/<key>  stream a published search file from R2 (manifest.json, v/<version>/<file>)
+//   POST /ai/embed    { texts }            -> { vectors }   (bge-m3 via the AI binding)
+//   POST /ai/rerank   { query, contexts }  -> { response }  (bge-reranker-base)
+//   GET  /archive     stream all-bookmarks.json (session-gated /api/archive is the only caller)
+//   GET  /sync-status the sync heartbeat
+//   POST /search      the same pipeline (lib/search-pipeline.ts) in-Worker — a fallback only
+//   POST /embed       dev-only batch embeddings (EMBED_SECRET)
 //
-// Pipeline is the FULL hybrid: keyword (lunr) ⊕ semantic (bge-m3) merged via the shared
-// runHybridPipeline (RRF, tuned 0.6/0.4 exact / 0.35/0.65 broad) + rerank (bge-reranker-base).
-// T3's semantic-only variant lost the keyword-dependent classes (handle, article-title) vs the
-// e5-hybrid baseline; T3b restores keyword (T1 serialized public/data/lunr-index.json) and
-// re-runs the gate. Ranking math is REUSED from lib/* — never reimplemented here.
+// Every route except /embed is gated by the server-only X-Proxy-Secret. Ranking math is shared with
+// the Vercel engine (lib/search-pipeline.ts → lib/bookmark-search.ts + lib/rerank-core.ts).
 
-import lunr from "lunr";
 import {
-  expandSemanticQueries,
-  keywordSearch,
-  multiVectorSearch,
-  runHybridPipeline,
-  type SearchIndexPayload,
-  type SearchPrecision,
-  type SearchResult,
-} from "@/lib/bookmark-search";
-import { RERANK_WINDOW, blendRerankScores, type RerankCandidate } from "@/lib/rerank-core";
+  EMBED_MODEL,
+  RERANK_MODEL,
+  buildSearchData,
+  runSearch,
+  type LoadedSearchData,
+  type PackedMeta,
+  type SearchAi,
+} from "@/lib/search-pipeline";
+import type { SearchPrecision } from "@/lib/bookmark-search";
 
 // --- Minimal ambient types (worker has no @cloudflare/workers-types installed) -------------
 interface R2ObjectBody {
@@ -74,18 +72,7 @@ interface Env {
 // dev) the legacy flat keys are read. Each isolate re-checks the manifest ETag at most once a
 // minute and reloads when it changed, so new data goes live without waiting for isolate eviction.
 
-type PackedMeta = {
-  model: string;
-  dimensions: number;
-  count: number;
-  vector_count: number;
-  items: Array<{ id: string; part?: number }>;
-};
-type LoadedData = {
-  index: SearchIndexPayload;
-  rerankDocs: Record<string, string>;
-  keywordIndex: lunr.Index;
-};
+type LoadedData = LoadedSearchData;
 
 type Manifest = { version: string; files: Record<string, string>; publishedAt?: string };
 type DataCache = { data: LoadedData; version: string; manifestEtag: string | null; checkedAt: number };
@@ -116,45 +103,9 @@ async function loadData(env: Env, key: (name: string) => string): Promise<Loaded
     fetchAsset(env, key("search-index-bge.meta.json")).then((a) => a.json<PackedMeta>()),
     fetchAsset(env, key("search-index-bge.bin")).then((a) => a.arrayBuffer()),
     fetchAsset(env, key("rerank-docs.json")).then((a) => a.json<Record<string, string>>()),
-    // Serialized lunr keyword index (T1, build-lunr-index.mjs), same field/boost config as
-    // lib buildKeywordIndex. ~13MB parsed lazily on the FIRST request per isolate (NOT at
-    // module top-level), so it stays out of the startup phase — see `wrangler check startup`.
     fetchAsset(env, key("lunr-index.json")).then((a) => a.json<object>()),
   ]);
-
-  const int8 = new Int8Array(binBuf);
-  const dim = meta.dimensions;
-  if (int8.length !== meta.vector_count * dim) {
-    throw new Error(`bin size ${int8.length} != ${meta.vector_count} × ${dim}`);
-  }
-
-  // Each item's embedding is a zero-copy Int8Array view into the shared buffer. lib's
-  // dotProduct(queryFloat, itemInt8) reads a[i]*b[i] over these views — no per-request
-  // materialization of 6,840 number[] arrays. int8 values are the on-disk normalized-float ×
-  // 127 encoding, so dot ≈ 127 × cosine, matching lib INT8_VECTOR_SCALE (bookmark-search.ts).
-  const items = meta.items.map((m, r) => ({
-    id: m.id,
-    part: m.part,
-    embedding: int8.subarray(r * dim, (r + 1) * dim) as unknown as number[],
-  }));
-
-  const index: SearchIndexPayload = {
-    ok: true,
-    schema_version: "3.0",
-    model: meta.model,
-    dimensions: dim,
-    encoding: "int8_normalized",
-    count: meta.count,
-    vector_count: meta.vector_count,
-    items,
-    // NO prefix_scheme: bge-m3 is prefix-free (spike-findings). runHybridPipeline keys its
-    // bge broad-mode floors off model === "@cf/baai/bge-m3" (T3), so they ARE active here.
-  };
-
-  // Deserialize the lunr index once per isolate (lunr.Index.load takes the parsed JSON object).
-  const keywordIndex = lunr.Index.load(lunrJson);
-
-  return { index, rerankDocs, keywordIndex };
+  return buildSearchData(meta, binBuf, rerankDocs, lunrJson);
 }
 
 async function loadVersioned(env: Env): Promise<DataCache> {
@@ -203,83 +154,18 @@ async function initData(env: Env): Promise<DataCache> {
   return dataPromise;
 }
 
-// Remove unpaired UTF-16 surrogates (valid emoji pairs preserved). Workers AI hard-errors
-// ("3030"/"3043 internal server error") on any input carrying lone surrogates — a class of
-// malformed archive data T1 hit in the embed pipeline. rerank-docs.json still contains 2 such
-// docs, so the reranker batch dies deterministically whenever one lands in a window; sanitize
-// every string fed to env.AI.run defensively (also covers odd query text). See also the
-// source-side fix in scripts/build-rerank-docs.mjs.
-function stripLoneSurrogates(s: string): string {
-  return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
-}
-
-// ==================================== Query assembly =======================================
-// Mirrors components/bookmarks-app.tsx's local mergeExpansions (query assembly, not ranking
-// math): dedupe (trim+lowercase key) preserving order, cap at 8.
-function mergeExpansions(staticExpansions: string[], rewrites: string[]): string[] {
-  const seen = new Set<string>();
-  const merged: string[] = [];
-  for (const candidate of [...staticExpansions, ...rewrites]) {
-    const key = candidate.trim().toLowerCase();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    merged.push(candidate);
-  }
-  return merged.slice(0, 8);
-}
-
-// Workers AI intermittently returns transient 3043/3030 "internal server error"s (documented in
-// T1's re-embed run) — the same error class on both the embed (@cf/baai/bge-m3) and rerank
-// (@cf/baai/bge-reranker-base) bindings. Shared bounded retry-with-jitter so both call sites use
-// ONE implementation (no drift). Callers decide what to do on exhaustion (rerank falls back to
-// hybrid order; embed lets the error propagate to the request's generic 500).
-const AI_RETRY_MAX_ATTEMPTS = 3;
-async function retryTransientAI<T>(fn: () => Promise<T>): Promise<T> {
-  for (let attempt = 1; attempt <= AI_RETRY_MAX_ATTEMPTS; attempt += 1) {
-    try {
-      return await fn();
-    } catch (err) {
-      if (attempt === AI_RETRY_MAX_ATTEMPTS) throw err;
-      await new Promise((resolve) => setTimeout(resolve, 150 * attempt + Math.random() * 200));
-    }
-  }
-  // Unreachable (loop above always returns or throws on the last attempt), but keeps TS happy.
-  throw new Error("retryTransientAI: exhausted attempts");
-}
-
-// ======================================== Rerank ===========================================
-// One independent scoring pass per request (NO module-level scheduler — lib/rerank.ts's
-// latest-wins coalescer is for a single-user UI and would let concurrent requests supersede
-// each other server-side). Reuses lib/rerank-core.ts's blendRerankScores for the exact blend.
-async function rerankWindow(
-  env: Env,
-  results: SearchResult[],
-  rerankDocs: Record<string, string>,
-  rerankQuery: string,
-): Promise<RerankCandidate[]> {
-  const window = results.slice(0, RERANK_WINDOW);
-  const tail = results.slice(RERANK_WINDOW);
-  if (!rerankQuery.trim() || window.length < 2) return results;
-
-  const contexts = window.map((r) => ({ text: stripLoneSurrogates(rerankDocs[r.id] ?? "") }));
-  const safeQuery = stripLoneSurrogates(rerankQuery);
-
-  // A 50-context rerank is < 1 neuron and fast, so retry with jitter before giving up. On
-  // persistent failure fall back to the hybrid order (silent-skip contract, mirrors
-  // lib/rerank.ts) rather than erroring the whole request.
-  try {
-    const rr = await retryTransientAI(() => env.AI.run("@cf/baai/bge-reranker-base", { query: safeQuery, contexts }));
-    // response: [{ id: <original context index>, score: 0..1 }] sorted desc (spike-findings).
-    const resp: Array<{ id: number; score: number }> = rr?.response ?? [];
-    const ceScores = new Array(window.length).fill(0);
-    for (const { id, score } of resp) {
-      if (Number.isInteger(id) && id >= 0 && id < ceScores.length) ceScores[id] = score;
-    }
-    const blended = blendRerankScores(window, ceScores);
-    return [...blended, ...tail];
-  } catch {
-    return results;
-  }
+/** The AI binding as the shared pipeline's model adapter. */
+function workerAi(env: Env): SearchAi {
+  return {
+    async embed(texts) {
+      const emb = await env.AI.run(EMBED_MODEL, { text: texts, truncate_inputs: true });
+      return (emb?.data ?? emb) as number[][];
+    },
+    async rerank(query, contexts) {
+      const rr = await env.AI.run(RERANK_MODEL, { query, contexts });
+      return (rr?.response ?? []) as Array<{ id: number; score: number }>;
+    },
+  };
 }
 
 // ========================================= CORS ============================================
@@ -307,91 +193,109 @@ type SearchBody = {
   limit?: unknown;
 };
 
-const DEFAULT_LIMIT = 240;
-
 async function handleSearch(request: Request, env: Env): Promise<Response> {
-  // T4 gate: only the authenticated Vercel proxy may reach the billable pipeline. It forwards a
-  // server-only shared secret; a missing secret binding or a mismatched header → 401. This is
-  // the real lockdown (the CORS simplification above is not a security control). Constant string
-  // compare is acceptable here: the secret is high-entropy and never returned to the caller.
-  if (!env.SEARCH_PROXY_SECRET || request.headers.get("X-Proxy-Secret") !== env.SEARCH_PROXY_SECRET) {
-    return json({ error: "unauthorized" }, 401);
-  }
-
+  if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
   let body: SearchBody;
   try {
     body = (await request.json()) as SearchBody;
   } catch {
     return json({ error: "invalid JSON body" }, 400);
   }
-
   const { query, precision } = body;
   if (typeof query !== "string" || (precision !== "exact" && precision !== "broad")) {
     return json({ error: 'body must be { query: string, precision: "exact"|"broad" }' }, 400);
   }
-  const prec = precision as SearchPrecision;
-  const q = query.trim();
-  if (!q) return json({ results: [] }, 200); // empty query -> empty results, not an error
-
-  const rewrites =
-    Array.isArray(body.rewrites) ? body.rewrites.filter((r): r is string => typeof r === "string" && r.trim().length > 0) : [];
-  const limit = typeof body.limit === "number" && body.limit > 0 ? Math.floor(body.limit) : DEFAULT_LIMIT;
-
+  if (!query.trim()) return json({ results: [] }, 200);
+  const rewrites = Array.isArray(body.rewrites) ? body.rewrites.filter((r): r is string => typeof r === "string") : [];
+  const limit = typeof body.limit === "number" ? body.limit : undefined;
   try {
     const loaded = await initData(env);
-    const { index, rerankDocs, keywordIndex } = loaded.data;
-
-    // 1. Static synonym expansions (lib) + LLM rewrites -> the set of query strings to embed.
-    //    exact -> [normalized query]; broad -> up to 8 synonym-expanded variants.
-    const staticExpansions = expandSemanticQueries(q, prec);
-    const expandedQueries = mergeExpansions(staticExpansions, rewrites);
-    if (!expandedQueries.length) return json({ results: [] }, 200);
-
-    // 2. Embed all query variants — RAW text, no prefix (bge-m3), truncate oversized inputs.
-    //    Strip lone surrogates so odd query text can't hard-error the embed call. Same transient
-    //    3030/3043 error class as the reranker (I2), so retry with the same shared helper —
-    //    unlike rerank there's no fallback to degrade to, so exhaustion propagates to the
-    //    request's catch block below.
-    const emb = await retryTransientAI(() =>
-      env.AI.run("@cf/baai/bge-m3", {
-        text: expandedQueries.map(stripLoneSurrogates),
-        truncate_inputs: true,
-      }),
-    );
-    const embeddings: number[][] = emb?.data ?? emb;
-
-    // 3. Keyword (lunr) + vector search, merged by the shared hybrid pipeline — REUSED verbatim
-    //    from lib/bookmark-search.ts (max-pool per id across query embeddings AND chunk parts,
-    //    then RRF-merge keyword ⊕ vector with the tuned per-precision weights). Keyword search
-    //    uses the RAW query (operators stripped client-side), mirroring the client (bookmarks-
-    //    app.tsx keywordSearch(index, q)); embed uses the expanded/rewritten variants.
-    //    runHybridPipeline's bge broad-mode floors (BGE_BROAD_VECTOR_COSINE_FLOOR / _MERGED_
-    //    RELATIVE_FLOOR, keyed off model === "@cf/baai/bge-m3", re-swept for the hybrid tail in
-    //    T3b) apply here; exact mode keeps its model-independent 0.5 relative floor.
-    const keywordResults = keywordSearch(keywordIndex, q);
-    const pooledVectorResults = multiVectorSearch(index, embeddings);
-    // Task 2 (handle recall recovery): a bare single-token exact query (e.g. "rauchg",
-    // "mattpocockuk") is the one class that regressed vs the old e5-hybrid baseline. Signal it
-    // to runHybridPipeline so the bge-only, exact-only merge weighting can push exact-author
-    // keyword hits into the top ranks / rerank window (see BGE_HANDLE_HYBRID_WEIGHTS in lib).
-    // No-op for every other query shape (broad, multi-token exact) and for the e5 path.
-    const bareHandle = prec === "exact" && q.split(/\s+/).filter(Boolean).length === 1;
-    const finalHybrid = runHybridPipeline(keywordResults, pooledVectorResults, prec, index, { bareHandle });
-
-    // 4. Rerank the top RERANK_WINDOW via bge-reranker-base; blend 0.6*ce + 0.4*hybrid.
-    //    HU: rerank against rewrites[0] (the EN translation) if present, else the raw query.
-    const rerankQuery = rewrites[0]?.trim() || q;
-    const reranked = await rerankWindow(env, finalHybrid, rerankDocs, rerankQuery);
-
-    // 5. Cap and return final reranked order (single round trip).
-    const results = reranked.slice(0, limit).map((r) => ({ id: r.id, score: r.score }));
+    const results = await runSearch(loaded.data, workerAi(env), { query, precision: precision as SearchPrecision, rewrites, limit });
     // x-data-version lets the sync confirm a fresh publish is actually being served.
     return json({ results, phase: "reranked" }, 200, { ...CORS_HEADERS, "x-data-version": loaded.version });
   } catch (err) {
-    // /search is public; don't echo internal detail (R2 keys, DATA_BASE_URL, bin-size mismatches)
-    // to the client. Log server-side (Workers logs) and return a generic message instead.
     console.error("search failed:", err);
     return json({ error: "search failed" }, 500);
+  }
+}
+
+/** Constant-string compare is fine: the secret is high-entropy and never echoed back. */
+function authorized(request: Request, env: Env): boolean {
+  return Boolean(env.SEARCH_PROXY_SECRET) && request.headers.get("X-Proxy-Secret") === env.SEARCH_PROXY_SECRET;
+}
+
+// GET /data/<key> — the published search files, streamed from R2 to the Vercel search engine (no
+// buffering, so it stays far inside the free plan's CPU budget). Only the manifest and the files it
+// can name are served — never the archive (that has its own /archive route) or arbitrary keys.
+const SEARCH_FILES = new Set(["search-index-bge.meta.json", "search-index-bge.bin", "rerank-docs.json", "lunr-index.json"]);
+function allowedDataKey(key: string): boolean {
+  if (key === MANIFEST_KEY || SEARCH_FILES.has(key)) return true;
+  const m = key.match(/^v\/[0-9a-f]{6,64}\/([^/]+)$/);
+  return Boolean(m && SEARCH_FILES.has(m[1]));
+}
+
+async function handleData(request: Request, env: Env, key: string): Promise<Response> {
+  if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+  if (!allowedDataKey(key)) return json({ error: "not found" }, 404);
+  try {
+    // Conditional GET: the engine re-checks manifest.json once a minute with its ETag.
+    const ifNoneMatch = request.headers.get("If-None-Match");
+    if (ifNoneMatch && env.SEARCH_DATA) {
+      const head = await env.SEARCH_DATA.head(key);
+      if (head && etagMatches(ifNoneMatch, head.httpEtag)) {
+        return new Response(null, { status: 304, headers: { etag: head.httpEtag, "cache-control": "no-store" } });
+      }
+    }
+    const obj = await fetchAsset(env, key);
+    const headers: Record<string, string> = { "cache-control": "no-store", "content-type": "application/octet-stream" };
+    if (obj.httpEtag) headers.etag = obj.httpEtag;
+    return new Response(obj.body, { status: 200, headers });
+  } catch (err) {
+    if (/not found/i.test(String(err))) return json({ error: "not found" }, 404);
+    console.error("data failed:", err);
+    return json({ error: "data failed" }, 500);
+  }
+}
+
+// POST /ai/embed, /ai/rerank — the two model calls of the Vercel engine, relayed through the AI
+// binding (an awaited model call costs almost no Worker CPU). Bounded so the relay can't be used as a
+// general-purpose embedding service even with the secret.
+const AI_MAX_TEXTS = 16;
+const AI_MAX_CONTEXTS = 64;
+const AI_MAX_CHARS = 4000;
+
+async function handleAi(request: Request, env: Env, op: string): Promise<Response> {
+  if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+  let body: { texts?: unknown; query?: unknown; contexts?: unknown };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return json({ error: "invalid JSON body" }, 400);
+  }
+  const ai = workerAi(env);
+  try {
+    if (op === "embed") {
+      const texts = body.texts;
+      if (!Array.isArray(texts) || !texts.length || texts.length > AI_MAX_TEXTS || !texts.every((t) => typeof t === "string" && t.length <= AI_MAX_CHARS)) {
+        return json({ error: `texts: 1–${AI_MAX_TEXTS} strings of ≤ ${AI_MAX_CHARS} chars` }, 400);
+      }
+      return json({ vectors: await ai.embed(texts as string[]) }, 200);
+    }
+    if (op === "rerank") {
+      const { query, contexts } = body;
+      const valid =
+        typeof query === "string" &&
+        query.length <= AI_MAX_CHARS &&
+        Array.isArray(contexts) &&
+        contexts.length <= AI_MAX_CONTEXTS &&
+        contexts.every((c) => c && typeof (c as { text?: unknown }).text === "string" && (c as { text: string }).text.length <= AI_MAX_CHARS);
+      if (!valid) return json({ error: `{ query, contexts: ≤ ${AI_MAX_CONTEXTS} × { text } }` }, 400);
+      return json({ response: await ai.rerank(query as string, contexts as Array<{ text: string }>) }, 200);
+    }
+    return json({ error: "not found" }, 404);
+  } catch (err) {
+    console.error(`ai ${op} failed:`, err);
+    return json({ error: "ai failed" }, 502);
   }
 }
 
@@ -463,6 +367,16 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith("/data/")) {
+      if (request.method === "GET") return handleData(request, env, decodeURIComponent(url.pathname.slice("/data/".length)));
+      return json({ error: "method not allowed" }, 405);
+    }
+
+    if (url.pathname === "/ai/embed" || url.pathname === "/ai/rerank") {
+      if (request.method === "POST") return handleAi(request, env, url.pathname.slice("/ai/".length));
+      return json({ error: "method not allowed" }, 405);
+    }
+
     if (url.pathname === "/sync-status") {
       if (request.method === "GET") return handleSyncStatus(request, env);
       return json({ error: "method not allowed" }, 405);
@@ -502,6 +416,6 @@ export default {
       }
     }
 
-    return json({ ok: true, routes: ["POST /search", "OPTIONS /search", "GET /archive", "GET /sync-status", "POST /embed"] }, 200);
+    return json({ ok: true, routes: ["GET /data/<key>", "POST /ai/embed", "POST /ai/rerank", "GET /archive", "GET /sync-status", "POST /search", "POST /embed"] }, 200);
   },
 };

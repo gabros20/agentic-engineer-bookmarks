@@ -7,7 +7,19 @@ truth; the README's "Syncing Fresh Bookmarks" section links here.
 
 - **Vercel** hosts the app + `/api` routes. Updated by a normal `git push` to `main`. **It no longer serves any data** — T8 removed `public/data/*` from git + the CDN (the files stay on disk locally, untracked, for dev/eval only).
 - **Private R2 bucket** (`bookmark-search-data`) holds ALL runtime data — the search index **and** the raw archive (`all-bookmarks.json`). Updated by **`npm run upload:r2`** (folded into `npm run sync`), NOT by a `git push`.
-- **The Cloudflare Worker** (`bookmark-search.*.workers.dev`) runs search and reads the data from **R2** via its `SEARCH_DATA` binding — through `manifest.json`, which names the live data version (cached per isolate, re-checked once a minute, so a new publish goes live without a redeploy; `/search` answers carry `x-data-version`). It also serves the archive to the logged-in browser at `GET /archive` (secret-gated, fronted by the session-gated `/api/archive`). It does **NOT** update on a `git push` — **redeploy it** (`npm run deploy:worker`) after any Worker/ranking change.
+- **Search runs in the Vercel app** (`lib/server/search-engine.ts`, since Dec 2026). It reads the
+  published index through the **Cloudflare Worker** (`bookmark-search.*.workers.dev`), which is now a
+  low-CPU relay over **R2**:
+  - `GET /data/<key>` serves `manifest.json` and the `v/<version>/…` files. The engine re-checks the
+    manifest once a minute, so a new publish goes live without a redeploy.
+  - `POST /ai/embed` and `/ai/rerank` call Workers AI.
+  - `GET /archive` and `/sync-status` stream to the session-gated app routes.
+  - The Worker's own `/search` is only a fallback.
+
+  The Worker does **NOT** update on a `git push`. Redeploy it (`npm run deploy:worker`) after any
+  Worker change. Ranking changes (`lib/search-pipeline.ts`, `lib/bookmark-search.ts`) ship with the
+  app push, and with `deploy:worker` only to keep the fallback in step. Keep heavy CPU out of the
+  Worker: on Workers Free it gets about 10 ms per request (error 1102).
 
 > After a data sync you must **`npm run upload:r2`** (push the new corpus to R2) — a `git push` does
 > nothing for data anymore. If the Worker's *code* changed too, also `npm run deploy:worker`. This is

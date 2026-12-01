@@ -13,7 +13,7 @@ import {
 import type { BookmarkPost } from "@/lib/bookmark-types";
 import { parseQueryOperators } from "@/lib/query-operators";
 import { generateQueryRewrites } from "@/lib/server/query-expand";
-import { forwardWorkerSearch, getWorkerConfig, parseRankedResults } from "@/lib/server/search-upstream";
+import { getWorkerConfig, parseRankedResults, runSearchRequest } from "@/lib/server/search-upstream";
 import { normalizeBookmarkPayload } from "@/lib/xrelay-archive";
 
 // ---------------------------------------------------------------------------
@@ -224,7 +224,7 @@ export async function searchBookmarks(
 
   let ranked: Array<{ id: string; score: number }> | null = null;
   try {
-    const { status, data } = await forwardWorkerSearch(
+    const { status, data } = await runSearchRequest(
       worker,
       { query: text, precision: input.precision, rewrites, limit: WORKER_CANDIDATE_LIMIT },
       ctx.signal,

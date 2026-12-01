@@ -276,3 +276,48 @@ Research: the Interfaces typography cheat sheet (60–75 characters per line, `t
   - Language tags: post text gets X's `lang` (`contentLang` drops values such as `und`/`zxx`); the digest body gets the saved digest's `language`; a saved chat's log gets its `language`.
 - The X article is no longer a tinted inset card. It is a hairline section at full column width with a longer preview (`max-h-96`).
 - Inter's `opsz` axis was skipped on purpose. Without it every size uses the 14pt text cut, which is the right design for body copy, and the font stays smaller.
+
+## 12. Search moved from the Worker into Vercel (2026-12)
+
+**Problem.** From 1 Dec 2026, live search failed on most requests with Cloudflare error 1102
+"Worker exceeded CPU time limit" (6 of 8 test requests; the MCP fell back to substring matching).
+
+**Cause.** The account is on Workers Free, which allows about 10 ms of CPU per request. Measured in
+Node on the real data (8,007 posts, 14.4k vectors, `lunr-index.json` 25.6 MB):
+
+| Request | CPU |
+|---|---|
+| Cold: parse the lunr JSON (~256 ms) + `lunr.Index.load` (~173 ms) | ~0.5 s in Node, ~1.6 s in workerd |
+| Warm: one int8 vector scan | ~21 ms per query variant |
+| Warm, exact search | ~35–120 ms |
+| Warm, broad search (up to 8 variants) | ~200–280 ms |
+
+Cloudflare tolerates occasional overruns, which is why it used to work. As the data roughly doubled,
+every request went over. Each kill also dropped the isolate's cache, so the next request was cold and
+cost even more. Memory was close too: about 140 MB of heap for lunr against the 128 MB isolate limit.
+
+**Decision.** Stay on free tiers and move the CPU work to Vercel. Workers Paid ($5/month) was the
+alternative, and it stays the fallback if Vercel Hobby limits ever bind.
+- `lib/search-pipeline.ts` holds the search steps: expansions, embed, keyword ⊕ vectors, hybrid,
+  rerank. The model calls come from outside as a `SearchAi` adapter, and both runtimes use this file.
+- `lib/server/search-engine.ts` loads the four index files through the Worker's `/data` relay, keeps
+  them in the function instance (Fluid compute) and re-checks `manifest.json` each minute with an ETag.
+  It calls the models through `/ai/embed` and `/ai/rerank`. Vercel needs no new credentials: the
+  existing `SEARCH_PROXY_SECRET` gates the relay.
+- The Worker's `/search` uses the same pipeline and stays only as the fallback in
+  `runSearchRequest`. The relay routes accept only the search files and bounded model inputs (≤16
+  texts, ≤64 contexts, ≤4k characters each).
+- A warm-up at `/api/search/warm` runs on page load and search focus, throttled to once every
+  5 minutes per tab.
+
+**Validation.**
+- Parity: the new engine and the Worker returned identical top-20 ids on 26/27 eval queries; the
+  Worker failed on 5 more. The one difference was beyond position 5, consistent with reranker
+  variance.
+- Tests: `test:search` 53, `test:operators` 24, `test:chat` 6, `test:autosync` 36.
+- `doctor`: its "Search relay" check sends a burst of 10 model calls and reads the manifest version.
+- The sync's publish check now verifies the relay serves the new manifest.
+
+**Next** (plan in `~/.claude/plans/jaunty-wishing-moon.md`): an eval refresh, image and video
+enrichment, entity routing, and handling for "best X" questions.
+

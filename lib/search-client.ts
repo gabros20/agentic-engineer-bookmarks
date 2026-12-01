@@ -31,6 +31,19 @@ const SEARCH_TIMEOUT_MS = 12000;
 
 export type RankedResult = { id: string; score: number };
 
+// Warm-up: the search engine runs in a Vercel function that loads a ~45 MB index on a cold start
+// (1–2 s). Pinging /api/search/warm when the app opens and when the search box gets focus loads it
+// before the first query. At most once per WARM_EVERY_MS per tab; failures are ignored.
+const WARM_EVERY_MS = 5 * 60_000;
+let lastWarmAt = 0;
+
+export function warmSearch(): void {
+  const now = Date.now();
+  if (now - lastWarmAt < WARM_EVERY_MS) return;
+  lastWarmAt = now;
+  void fetch("/api/search/warm", { cache: "no-store" }).catch(() => {});
+}
+
 /**
  * Thrown when /api/search returns 429 (the per-user daily search quota is exhausted). Distinct
  * from a generic network/offline failure so the caller can surface a "daily limit reached" notice

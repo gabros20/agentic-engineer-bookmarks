@@ -50,6 +50,35 @@ export async function forwardWorkerSearch(
   return { status: res.status, data };
 }
 
+/**
+ * Run a search: the local Vercel engine first (lib/server/search-engine.ts), the Worker's /search only
+ * as a fallback (it often fails on Workers Free with error 1102, so it is a last resort, not a peer).
+ * Same `{ status, data }` contract as forwardWorkerSearch, so callers didn't change their mapping.
+ * Body validation matches the Worker's: a bad body is a 400, an empty query an empty result.
+ */
+export async function runSearchRequest(
+  config: WorkerConfig,
+  body: WorkerSearchBody,
+  signal?: AbortSignal,
+): Promise<{ status: number; data: unknown }> {
+  const { query, precision } = body;
+  if (typeof query !== "string" || (precision !== "exact" && precision !== "broad")) {
+    return { status: 400, data: { error: 'body must be { query: string, precision: "exact"|"broad" }' } };
+  }
+  if (!query.trim()) return { status: 200, data: { results: [] } };
+  const rewrites = Array.isArray(body.rewrites) ? body.rewrites.filter((r): r is string => typeof r === "string") : [];
+  const limit = typeof body.limit === "number" ? body.limit : undefined;
+  try {
+    const { searchLocal } = await import("@/lib/server/search-engine");
+    const { results, phase } = await searchLocal({ query, precision, rewrites, limit }, signal);
+    return { status: 200, data: { results, phase } };
+  } catch (err) {
+    if (signal?.aborted) throw err; // the caller went away: don't spend a Worker call on it
+    console.error("[search] local engine failed, falling back to the Worker:", err);
+    return forwardWorkerSearch(config, body, signal);
+  }
+}
+
 /** Parse a Worker /search body into ranked `{ id, score }` rows (null if the shape is wrong). */
 export function parseRankedResults(data: unknown): Array<{ id: string; score: number }> | null {
   if (!data || typeof data !== "object" || !Array.isArray((data as { results?: unknown }).results)) return null;

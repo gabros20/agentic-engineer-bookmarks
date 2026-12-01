@@ -1,15 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { DAILY_SEARCH_LIMIT, enforceQuota, requireUser } from "@/lib/api-guard";
-import { forwardWorkerSearch, getWorkerConfig } from "@/lib/server/search-upstream";
+import { getWorkerConfig, runSearchRequest } from "@/lib/server/search-upstream";
 
-// Authenticated search proxy (T4). ALL search now flows through here: the browser
-// (lib/search-client.ts) POSTs same-origin to /api/search, this route checks the Better Auth
-// session + a per-user daily search quota, then forwards to the Cloudflare Worker with a
-// server-only shared secret (SEARCH_PROXY_SECRET). The Worker rejects anything without that
-// secret, so the billable Workers-AI pipeline can no longer be hit directly. Ranking is
-// UNCHANGED — this route adds auth + a hop and passes the Worker's { results, phase } through
-// verbatim. The real Worker URL and the secret live ONLY on the server (never NEXT_PUBLIC_*).
+// Authenticated search (T4; engine moved here Dec 2026). ALL search flows through here: the browser
+// (lib/search-client.ts) POSTs same-origin to /api/search, this route checks the Better Auth session +
+// a per-user daily search quota, then runs the search in this function (lib/server/search-engine.ts,
+// with the Worker's /search only as a fallback — lib/server/search-upstream.ts runSearchRequest). The
+// response is the same { results, phase } the Worker returned. The Worker URL and the shared secret
+// live ONLY on the server (never NEXT_PUBLIC_*).
 export const runtime = "nodejs";
 
 // Per-user searches/day: DAILY_SEARCH_LIMIT (lib/api-guard — shared with the MCP search tool, which
@@ -65,7 +64,8 @@ export async function POST(request: NextRequest) {
     // T7 M1: the INCOMING request signal is composed with the timeout, so an abandoned/superseded
     // client search actually cancels the billable Workers-AI call upstream (the whole cost
     // rationale of the proxy lockdown). Either firing rejects → the catch below returns the 502.
-    const { status, data } = await forwardWorkerSearch(worker, { query, precision, rewrites, limit }, request.signal);
+    // The local Vercel engine, with the Worker's /search as a fallback (lib/server/search-upstream).
+    const { status, data } = await runSearchRequest(worker, { query, precision, rewrites, limit }, request.signal);
     // Pass the Worker's JSON body + status through unchanged (the client depends on the exact
     // { results, phase } shape). A non-JSON body from the Worker is treated as a bad gateway.
     if (data === null) {
