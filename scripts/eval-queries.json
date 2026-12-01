@@ -410,5 +410,2121 @@
         "note": "@akshay_pachaar: \"What Is a Vector Database? From foundational concepts like what is a vector? ... hybrid search, sharding, multitenancy, quantization\" — paraphrased avoiding 'vector', 'database'"
       }
     ]
+  },
+  {
+    "query": "best local model to run on a Mac",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2043680352200249663",
+        "note": "@gkisokay: \"Local LLM Cheat Sheet: 16GB Edition (4.13.26) Most people building Hermes or OpenClaw agen\" (16GB Mac local LLM cheat sheet)"
+      },
+      {
+        "id": "2046515626143846521",
+        "note": "@0xsero: \"Actually useful local models to run on < 1000$ - 24GB vram (4090, 3090) - 24GB Mac Qwen3.6\" (24GB Mac local model picks)"
+      },
+      {
+        "id": "2046562542202536367",
+        "note": "@gkisokay: \"The Local LLM cheat sheet for your 16GB RAM device I pulled together a lineup of small mod\" (16GB Mac local LLM cheat sheet)"
+      },
+      {
+        "id": "1991196900876304527",
+        "note": "@fguzmanai: \"Welcome VibeThinker-1.5B to MLX! 🚀 This 1.5B model is competitive with GPT-OSS-20B and Mi\" (VibeThinker MLX model runs on Mac)"
+      },
+      {
+        "id": "2123953913342935486",
+        "note": "@exolabs: \"We worked with @thinkymachines to make Inkling 2 Mini run fast locally: - 210 tok/sec deco\" (Inkling 2 Mini Mac benchmarks)"
+      },
+      {
+        "id": "2112944385415426249",
+        "note": "@richardsocher: \"Introducing Flint, @Recursive_SI’s first model: a fast local coding model built with our a\" (Flint local coding model Mac benchmark)"
+      },
+      {
+        "id": "2099534388367114515",
+        "note": "@m_newhaus: \"A trending 4B model optimized for local use. Spark-X2.5-4B combines native 1M context, 200\" (Spark 4B local model with MLX Apple Silicon)"
+      },
+      {
+        "id": "2125573832039891119",
+        "note": "@akshay_pachaar: \"Big moment for Local AI! running models locally always had one hard rule. if the weights d\" (Which local model on M4 Max benchmark)"
+      }
+    ]
+  },
+  {
+    "query": "best speech to text model",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1894821477230485570",
+        "note": "@elevenlabs: \"Introducing Scribe — the most accurate Speech to Text model. It has the highest accuracy o\" (Scribe STT model accuracy claims)"
+      },
+      {
+        "id": "2092659361235587416",
+        "note": "@googleaistudio: \"introducing Gemini 3.5 Transcribe: our most precise speech-to-text model yet, designed for\" (Gemini speech-to-text model launch)"
+      },
+      {
+        "id": "1989094212978241925",
+        "note": "@organicgpt: \"most people don't realize but MLX isn't just for language models. parakeet-mlx is an effic\" (Parakeet STT tool/model, Whisper comparison)"
+      },
+      {
+        "id": "2061000280431349864",
+        "note": "@mudler_it: \"parakeet.cpp: native C++/ggml (@ggml_org) inference for @NVIDIAAIDev's Parakeet, one of th\" (Parakeet STT inference, best model)"
+      },
+      {
+        "id": "1889724402239143991",
+        "note": "@deepgramai: \"Nova-3, our most advanced speech-to-text, is here! ⚡️ ✅ Leads in accuracy by 54.2% (stream\" (Nova-3 STT/ASR model launch)"
+      },
+      {
+        "id": "2101778156353187922",
+        "note": "@svpino: \"This new model does something really cool: It turns speech into text as you speak. This is\" (R2T2 speech-to-text model)"
+      },
+      {
+        "id": "2019068826097213953",
+        "note": "@mistralai: \"Introducing Voxtral Transcribe 2, next-gen speech-to-text models by @MistralAI. State-of-t\" (Voxtral Transcribe STT model)"
+      },
+      {
+        "id": "2102057813224956186",
+        "note": "@vikhyatk: \"Just released Parakeet Redux! A ternary speech-to-text model, built by compressing NVIDIA'\" (Parakeet Redux STT model)"
+      }
+    ]
+  },
+  {
+    "query": "best vision language model for OCR",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1877024293504053736",
+        "note": "@tom_doerr: \"Ollama-OCR: A Python package and Streamlit app using Ollama's vision language models to ex\" (Uses VLMs to extract text from images)"
+      },
+      {
+        "id": "1910309326406721905",
+        "note": "@lioronai: \"A 256M open-source vision LM for complete document OCR just beat models 27× bigger. SmolDo\" (Document OCR vision LM beats larger models)"
+      },
+      {
+        "id": "2066827380295975266",
+        "note": "@ai_jasonyu: \"兄弟们，我一直有个判断：OCR 这种活，早晚会被多模态大模型给吃掉。 这周看到百度发的 PP-OCRv6，我改主意了。 一个 1.5MB 的模型，能直接塞进浏览器里跑，单图最快 9\" (OCR model compared against multimodal VLMs)"
+      },
+      {
+        "id": "1990134352894939617",
+        "note": "@donvito: \"For those interested in modern OCR using vision models Check out this article from folks a\" (Article on modern OCR using vision models)"
+      },
+      {
+        "id": "1980233080213590326",
+        "note": "@godofprompt: \"🚨 DeepSeek just did something wild. They built an OCR system that compresses long text in\" (OCR model compresses text into vision tokens)"
+      },
+      {
+        "id": "1979193211727024289",
+        "note": "@rryssf: \"Holy shit… Baidu just dropped the most efficient multimodal model ever. It’s called Paddle\" (OCR VLM parses documents, beats GPT-4o)"
+      },
+      {
+        "id": "1940057084021940543",
+        "note": "@rohanpaul_ai: \"PDF parsing is still painful because LLMs reorder text in complex layouts, break tables ac\" (Multimodal OCR model converts PDFs to Markdown)"
+      },
+      {
+        "id": "1986102043140878783",
+        "note": "@adinayakup: \"Chinese open source AI in October wasn’t about bigger models, it was about real world impa\" (Lists and compares OCR/VLM models)"
+      }
+    ]
+  },
+  {
+    "query": "best open source embedding model",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2107505698531868941",
+        "note": "@unslothai: \"Google releases EmbeddingGemma 2, a new open model that runs locally on 0.5GB RAM. The 740\" (Open EmbeddingGemma 2 release; multimodal embedding model.)"
+      },
+      {
+        "id": "2107501975671890211",
+        "note": "@sundarpichai: \"Introducing EmbeddingGemma 2, a new open multimodal model that sets the standard for on-de\" (Open multimodal embedding model release for retrieval.)"
+      },
+      {
+        "id": "1907464719717327088",
+        "note": "@calco_io: \"Nomic Embed Multimodal 7B is now available: open source multimodal embedding models for te\" (Open Nomic multimodal embedding models for retrieval.)"
+      },
+      {
+        "id": "2107521244870615416",
+        "note": "@victormustar: \"Thanks Google, Embedding Gemma 2 is a big deal 🫶 Multimodal embeddings (text, images, vid\" (Discusses open EmbeddingGemma 2 embeddings on-device.)"
+      },
+      {
+        "id": "1975229668895723648",
+        "note": "@googleaidevs: \"Build powerful, offline AI features with EmbeddingGemma. Our new 308M parameter text embed\" (Open text embedding model for semantic search/RAG.)"
+      }
+    ]
+  },
+  {
+    "query": "best harness for running coding agents on local models",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2040445532171108375",
+        "note": "@0xsero: \"Best harnesses for local models: 1. Droid: - Very good performance, forces the models to b\" (Direct list of best harnesses for local models.)"
+      },
+      {
+        "id": "2119442470815887688",
+        "note": "@exm7777: \"i've spent over 1,000 hours building with AI agents... and i've tried them ALL from OpenCl\" (Recommends Hermes harness, can run locally for coding.)"
+      },
+      {
+        "id": "2127553513592856811",
+        "note": "@sudoingx: \"tiers of coding agents that ship real work, from local to cloud i put 33 agents and apps o\" (Ranks coding agents by local GPU capability.)"
+      },
+      {
+        "id": "2029736021462765788",
+        "note": "@1a1n1d1y: \"this was fun using the hermes agent you can have your own local claude code with skills an\" (Hermes local coding agent with local Qwen model.)"
+      },
+      {
+        "id": "2125276867917713823",
+        "note": "@miaai_lab: \"Introducing M3 Code ✨ A T3 Code fork with ZERO telemetry. NOTHING is being sent from this \" (Coding app with local providers and Ollama support.)"
+      },
+      {
+        "id": "2077836987386429807",
+        "note": "@lmstudio: \"Meet LM Studio Bionic. The Agent made for Open Models. https://t.co/VwbbqsdFuI https://t.c\" (LM Studio agent for open models, coding tasks.)"
+      },
+      {
+        "id": "2087984540828807349",
+        "note": "@llmjunky: \"🥧 Introducing GooeyPi - A GUI for the Pi Family of Agents. Supports: Pi, Oh-My-Pi (OMP), \" (GUI harness for Pi agents with local models.)"
+      },
+      {
+        "id": "2062268757972484292",
+        "note": "@0xsero: \"Did you know you can use the best CLI agent for free (: Droid let's you BYOK with cliproxy\" (Droid CLI supports local inference for coding.)"
+      }
+    ]
+  },
+  {
+    "query": "which reranker should I use for RAG",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2112923503100125326",
+        "note": "@cohere: \"Introducing Rerank 5 A few lines of code can change how you search. With this release, we’\" (Cohere Rerank 5 model release with benchmarks)"
+      },
+      {
+        "id": "2117647994048704588",
+        "note": "@vectorizeio: \"Introducing Hindsight Models Hindsight memory is now 2.5x cheaper and 2x faster, with bett\" (Hindsight hs-rerank-1 reranker model with benchmarks)"
+      }
+    ]
+  },
+  {
+    "query": "best tool to scrape websites for LLMs",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1850547852205826102",
+        "note": "@rohanpaul_ai: \"🌐 Convert full websites to LLM-compatible semantic markdown or structured data With @fire\" (Firecrawl converts sites to LLM-ready markdown)"
+      },
+      {
+        "id": "1863531048757510172",
+        "note": "@dailydoseofds_: \"Web scraping will never be the same! Crawl4AI simplifies web crawling and data extraction,\" (Crawl4AI crawls and outputs LLM-friendly data)"
+      },
+      {
+        "id": "1875839216275300546",
+        "note": "@tom_doerr: \"LLM Scraper: A TypeScript library that converts webpages into structured data using Large \" (LLM Scraper converts webpages to structured data)"
+      },
+      {
+        "id": "1925930945137254629",
+        "note": "@lioronai: \"You can now crawl entire websites and extract LLM-ready data with a single tool. Crawl4AI \" (Crawl4AI extracts LLM-ready data from websites)"
+      },
+      {
+        "id": "1940049003074478511",
+        "note": "@sumanth_077: \"Web scraping will never be the same! Firecrawl is an open-source framework that takes a UR\" (Firecrawl crawls URLs into clean markdown)"
+      },
+      {
+        "id": "1907773545868034259",
+        "note": "@akshay_pachaar: \"Web scraping will never be the same! Crawl4AI simplifies web crawling and data extraction,\" (Crawl4AI web crawling with LLM-friendly output)"
+      },
+      {
+        "id": "1778812513028915392",
+        "note": "@jinaai_: \"Feeding webpages to LLMs is crucial for grounding, but it's hard to do right. Scraping web\" (Jina Reader converts URLs to LLM-friendly text)"
+      },
+      {
+        "id": "1949954178261868901",
+        "note": "@tom_doerr: \"turn web pages into LLM-ready data with WaterCrawl https://t.co/z2YV2xcYwA\" (WaterCrawl turns web pages into LLM-ready data)"
+      }
+    ]
+  },
+  {
+    "query": "best open source text to speech model",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2031401003078062578",
+        "note": "@hume_ai: \"Today we're releasing our first open source TTS model, TADA! TADA (Text Audio Dual Alignme\" (Open-source TTS model release)"
+      },
+      {
+        "id": "2041289800695873546",
+        "note": "@datachaz: \"🚨 The new era of Open-Source TTS is here. @OpenBMB's VoxCPM 2 just dropped and it changes\" (Open-source TTS model VoxCPM 2)"
+      },
+      {
+        "id": "1993256798166401431",
+        "note": "@tu7uruu: \"Dia2 is OUT! a streaming text-to-speech model that can generate voice in real time 🤯 > Ge\" (Fully open-source streaming TTS)"
+      },
+      {
+        "id": "2037183026539483288",
+        "note": "@mistralai: \"🔊Introducing Voxtral TTS: our new frontier open-weight model for natural, expressive, and\" (Open-weight TTS model)"
+      },
+      {
+        "id": "2123510099826090269",
+        "note": "@nerddisco: \"kale-tts-1-nano: a 7.5M text-to-speech model, 14.8 MB, 10 voices, starts talking in 90 ms \" (Open TTS model with open recipe)"
+      },
+      {
+        "id": "1940767331921416302",
+        "note": "@kyutai_labs: \"Kyutai TTS and Unmute are now open source! The text-to-speech is natural, customizable, an\" (Open-source TTS model)"
+      },
+      {
+        "id": "1990818698337382754",
+        "note": "@tu7uruu: \"Just dropped on HF: Supertonic TTS, a blazing fast speech model. 🤯 > RTF as low as 0.001 \" (Open-source TTS model)"
+      },
+      {
+        "id": "1902435597954003174",
+        "note": "@eliasfiz: \"Today, we’re launching Orpheus, an open-source TTS model that exceeds the capabilities of \" (Open-source TTS model)"
+      }
+    ]
+  },
+  {
+    "query": "best framework for building AI agents",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1873690100527399065",
+        "note": "@yashwanthsai29: \"Which framework to choose to build AI Agents Even though I mentioned that any framework wo\" (Recommends CrewAI for choosing agent framework)"
+      },
+      {
+        "id": "2057126872727572706",
+        "note": "@aeonframework: \"aeon is the most autonomous agent framework. No approval loops. No babysitting. Configure \" (Promotes aeon as top autonomous agent framework)"
+      },
+      {
+        "id": "1862134367382024381",
+        "note": "@svpino: \"Langflow is the best tool I've found for building AI agents. Full stop. If you are into ag\" (Calls Langflow best tool for building agents)"
+      },
+      {
+        "id": "2001540431335555351",
+        "note": "@goyalshaliniuk: \"The Next Generation of AI Agents Runs on These 4 Frameworks By 2025–26, the real innovatio\" (Compares four frameworks for AI agents)"
+      },
+      {
+        "id": "1879230971171733944",
+        "note": "@kevinkern: \"I’ve put together a list of AI Agent tools &amp; frameworks. Let me know if you know more.\" (Lists AI agent frameworks and tools)"
+      },
+      {
+        "id": "1898083185419849934",
+        "note": "@tedx_ai: \"Most AI agent frameworks have complicated abstractions & are VERY difficult to scale 😵‍💫\" (Critiques frameworks, recommends Inngest AgentKit)"
+      },
+      {
+        "id": "2043026351347896531",
+        "note": "@ihtesham2005: \"this is way more powerful than it looks. open-multi-agent lets you build AI agent teams th\" (Compares multi-agent frameworks, recommends open-multi-agent)"
+      },
+      {
+        "id": "1989228336997101946",
+        "note": "@_avichawla: \"LangGraph. CrewAI. Agno. Which one to pick? The good news is that this will not matter soo\" (Asks which framework to pick, compares LangGraph/CrewAI/Agno)"
+      }
+    ]
+  },
+  {
+    "query": "most useful MCP servers for coding",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1926892606417444988",
+        "note": "@_avichawla: \"I have tested 100+ MCP servers in the last 2 months! Here are 6 must-use MCP servers for a\" (Lists six must-use MCP servers for developers.)"
+      },
+      {
+        "id": "2040762599709741171",
+        "note": "@suryanshti777: \"This is the Claude Code Resource Bible. 54 tools. Agents. MCP servers. Skills. Automation.\" (Claude Code resource list with MCP server links.)"
+      },
+      {
+        "id": "1893514487136952688",
+        "note": "@jasonzhou1993: \"Those MCP totally 10x my @cursor_ai workflow… - It reads my browser console / network log \" (Shares favorite MCP servers for Cursor workflow.)"
+      }
+    ]
+  },
+  {
+    "query": "cheapest LLM API for running agents",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2124125200388149278",
+        "note": "@eptwts: \"very excited to announce that @Mho_23 & i have cofounded VidLab... the cheapest API to use\" (Cheapest API for models agents can call)"
+      },
+      {
+        "id": "2117498005079392301",
+        "note": "@wafermap: \"Your AI agent pays per call over x402, and only when the call works. A failed call costs $\" (Pay-per-successful-call API marketplace for agent LLMs)"
+      },
+      {
+        "id": "2127764874721706490",
+        "note": "@neal_k_patel: \"We're giving everyone free AI for all of December to celebrate our $5M pre-seed led by @Me\" (Cuts AI bill massively for agent workloads)"
+      },
+      {
+        "id": "1958886351639912852",
+        "note": "@chrislaubai: \"Forget LLMs. Nvidia just dropped a report: Small Language Models (SLMs) are the real futur\" (Cheaper small models for agent workloads)"
+      },
+      {
+        "id": "2104986129686741046",
+        "note": "@openai: \"GPT-6.1 Sol: near-Astra intelligence for a fifth of the price. It’s the most cost-efficien\" (Cost-efficient LLM API pricing announcement)"
+      },
+      {
+        "id": "2050194196007387175",
+        "note": "@deronin_: \"i cut my Claude Code token usage by 50% with one file pasted this into my claude.md and me\" (Cheap model routing cuts agent token costs)"
+      },
+      {
+        "id": "2064771594862608545",
+        "note": "@israfill: \"use kimi k2.6 for FREE through nvidia's api AND their new desktop app with 300 agents 😳 k\" (Free Kimi API for agent workloads)"
+      },
+      {
+        "id": "2117662415965798757",
+        "note": "@ibragim_bad: \"To save money, I gave Opus 5.5 a cheap DeepSeek V4.1-Flash-1017 to write the code... but t\" (Cheap DeepSeek model cost for agents)"
+      }
+    ]
+  },
+  {
+    "query": "best design system for AI generated UI",
+    "class": "recommend",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2052307951071687144",
+        "note": "@vlad_chentsov1: \"The gap between good AI design and AI slop lies in the design reference style. DESIGN.md (\" (DESIGN.md fixes AI slop with consistent UI system)"
+      },
+      {
+        "id": "2062896710339170625",
+        "note": "@zoltanszogyenyi: \"I built a registry of design systems for AI AI likes markdown and natural language, so the\" (Registry of markdown design systems for AI)"
+      },
+      {
+        "id": "2039274093657325783",
+        "note": "@githubprojects: \"Google Stitch introduced a new concept: DESIGN . md Like README . md but for design system\" (DESIGN.md collection for LLMs to generate consistent UI)"
+      },
+      {
+        "id": "2123796391377948954",
+        "note": "@emilkowalski: \"I’ve been exploring design systems for AI for UI more and more, and it’s clear to me that \" (Design systems for AI UI shorten feedback loop)"
+      },
+      {
+        "id": "2124828365823615017",
+        "note": "@emilkowalski: \"A good design system makes it harder for both humans and AI agents to make bad decisions. \" (Token layers help AI agents make better UI decisions)"
+      },
+      {
+        "id": "2108574564586332615",
+        "note": "@shadcn: \"Alright, I've made the shadcn/ui skills really good at 𝙳𝙴𝚂𝙸𝙶𝙽.𝚖𝚍. Ask for a design\" (shadcn skills build DESIGN.md design systems)"
+      },
+      {
+        "id": "2056400691334426713",
+        "note": "@githubprojects: \"https://t.co/HjexFUldC2 is now live. It’s the first public registry for DESIGN. md files, \" (DESIGN.md registry for reusable AI design systems)"
+      },
+      {
+        "id": "2126366540736172349",
+        "note": "@maybepratikk: \"every internal tool i start from scratch looks terrible on day one, so i spent two days fi\" (Design system lab with agent rules and tokens)"
+      }
+    ]
+  },
+  {
+    "query": "karpathy",
+    "class": "entity-mention",
+    "precision": "exact",
+    "relevant": [
+      {
+        "id": "1868702388099727378",
+        "note": "@startuparchive_: \"Andrej Karpathy explains what makes Elon Musk unique “I don’t think people appreciate how \" (Quotes Karpathy explaining Musk's management style.)"
+      },
+      {
+        "id": "2035408306550792556",
+        "note": "@zodchiii: \"Andrej Karpathy (@karpathy) — co-founded OpenAI, led AI at Tesla, coined \"vibe coding.\" In\" (Karpathy video on software change; directly about him.)"
+      },
+      {
+        "id": "2030594828082565289",
+        "note": "@meta_alchemist: \"Karpathy open-sourced the smallest autonomous self-improving training system, and it's alr\" (About Karpathy's open-sourced autoresearch training project.)"
+      },
+      {
+        "id": "2036461256006357409",
+        "note": "@shannholmberg: \"Karpathy's AutoResearch is changing how campaigns get optimized and most marketers haven´t\" (About Karpathy's AutoResearch applied to marketing.)"
+      },
+      {
+        "id": "2074878414192836763",
+        "note": "@0xcodila: \"Two Hong Kong students just made Karpathy's loop 5x better - dropped 18-page PDF The twist\" (About Karpathy's loop method and improvements.)"
+      },
+      {
+        "id": "2042914348859867218",
+        "note": "@sharbel: \"🚨 Andrej Karpathy documented the exact ways LLMs fail at coding. Someone turned those obs\" (About Karpathy's documented LLM coding failures repo.)"
+      },
+      {
+        "id": "2041370915012071577",
+        "note": "@teknium: \"Hermes Agent now comes packaged with Karpathy's LLM-Wiki for creating knowledgebases and r\" (Hermes packages Karpathy's LLM-Wiki project.)"
+      },
+      {
+        "id": "2051998109547614700",
+        "note": "@techflow99: \"🚨 BREAKING: Someone just built the exact tool Andrej Karpathy said someone should build. \" (Tool built after Karpathy's LLM knowledge-base workflow.)"
+      }
+    ]
+  },
+  {
+    "query": "boris cherny",
+    "class": "entity-mention",
+    "precision": "exact",
+    "relevant": [
+      {
+        "id": "2061671025511649470",
+        "note": "@0xmoysei: \"Boris Cherny who built Claude Code named one move that beats all 10. Almost nobody does it\" (About Boris Cherny and his Claude Code onboarding tip)"
+      },
+      {
+        "id": "2050830626157482321",
+        "note": "@srishticodes: \"This CLAUDE.md turns Claude Code into a senior engineer who never forgets your standards. \" (Boris Cherny's internal Claude Code workflows and CLAUDE.md tips)"
+      },
+      {
+        "id": "2045927416879800820",
+        "note": "@rohit4verse: \"anthropic's own team runs internal claude code skills nobody outside has access to. verify\" (Quotes Boris Cherny on Anthropic team skills)"
+      },
+      {
+        "id": "2038454336355999749",
+        "note": "@bcherny: \"I wanted to share a bunch of my favorite hidden and under-utilized features in Claude Code\" (Boris Cherny shares his favorite Claude Code features)"
+      },
+      {
+        "id": "2077929379661844559",
+        "note": "@bcherny: \"I talk to engineers at other companies every day and hear the same thing: one person is 10\" (Boris Cherny's own AI adoption tips)"
+      },
+      {
+        "id": "2077460395279692197",
+        "note": "@bcherny: \"Something I have been thinking about: in the past, the best engineers I knew spent a lot o\" (Boris Cherny's own thoughts on automation and engineering)"
+      },
+      {
+        "id": "2032283030044475707",
+        "note": "@aiedge_: \"The guy who created Claude Code ( @bcherny ) just leaked how his team uses Claude. One CLA\" (About Boris Cherny and his team's CLAUDE.md use)"
+      },
+      {
+        "id": "2038462990458958289",
+        "note": "@mindbranches: \"@bcherny Claude Code: Hidden &amp; Under-Utilized Features thread summary in 4k light and \" (Summary of Boris Cherny's Claude Code features thread)"
+      }
+    ]
+  },
+  {
+    "query": "what does levelsio build",
+    "class": "entity-mention",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2054172213289398743",
+        "note": "@levelsio: \"Wavespeed for GPU (Photo AI + Interior AI) Cloudflare for R2 storage and domain renewal xA\" (Levelsio lists Photo AI, Interior AI, Hotelist)"
+      },
+      {
+        "id": "1858927172406149212",
+        "note": "@johnnetrtran: \"I went from $0 to $2000/m! 🥹 I cloned @levelsio PhotoAI, renamed to “CVphoto” and targete\" (Clones levelsio's PhotoAI product)"
+      }
+    ]
+  },
+  {
+    "query": "emilkowalski",
+    "class": "handle",
+    "precision": "exact",
+    "relevant_author": "emilkowalski",
+    "relevant": [
+      {
+        "id": "2127765095212052777",
+        "note": "author @emilkowalski: \"As I’m starting to make more videos for AI for UI, I wanted to spend some time on the vide\""
+      },
+      {
+        "id": "2127373850170020019",
+        "note": "author @emilkowalski: \"Just released workflows for my skills. It’s a chain of skills ordered in the way I actuall\""
+      },
+      {
+        "id": "2126363152254443942",
+        "note": "author @emilkowalski: \"/interaction-details https://t.co/nVZsW32BTx\""
+      }
+    ]
+  },
+  {
+    "query": "shadcn",
+    "class": "handle",
+    "precision": "exact",
+    "relevant_author": "shadcn",
+    "relevant": [
+      {
+        "id": "2126412976559128658",
+        "note": "author @shadcn: \"If you need a full-featured, accessible component library in Claude Artifacts, you can tot\""
+      },
+      {
+        "id": "2125840476817269029",
+        "note": "author @shadcn: \"oh in @uisdk you can make any popup responsive by using the presentation=auto prop. Popove\""
+      },
+      {
+        "id": "2125396779591925850",
+        "note": "author @shadcn: \"AI SDK just added WebMCP support. So we tried it with @uisdk. You say \"add two mugs\". The \""
+      }
+    ]
+  },
+  {
+    "query": "levelsio",
+    "class": "handle",
+    "precision": "exact",
+    "relevant_author": "levelsio",
+    "relevant": [
+      {
+        "id": "2122657722403262508",
+        "note": "author @levelsio: \"How do I tell the @Hetzner_Online and @digitalocean CEOs to make new VPS servers: - have a\""
+      },
+      {
+        "id": "2117694259558293692",
+        "note": "author @levelsio: \"💸 Update: My total biz expenses have now dropped to just ~$300/mo! This is to run all my \""
+      },
+      {
+        "id": "2116949634111115348",
+        "note": "author @levelsio: \"This is why I said you want your VPS ports all closed Then only let it be accessible insid\""
+      }
+    ]
+  },
+  {
+    "query": "pontusab",
+    "class": "handle",
+    "precision": "exact",
+    "relevant_author": "pontusab",
+    "relevant": [
+      {
+        "id": "2127406690140336378",
+        "note": "author @pontusab: \"let me know if I'm missing any tools https://t.co/rC5Em0nZnT\""
+      },
+      {
+        "id": "2127393564250509709",
+        "note": "author @pontusab: \"Oxlint ran ~270× faster than ESLint on @triggerdotdev repo ~100× on @cap ~60× on @dubdotco\""
+      },
+      {
+        "id": "2125939582516789450",
+        "note": "author @pontusab: \"eslint → bun prettier → bun tsc → bun jest / vitest → bun esbuild → bun pnpm → bun tsx / t\""
+      }
+    ]
+  },
+  {
+    "query": "dashboard design",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2115609568407368119",
+        "note": "@nizamdesign: \"Introducing Fiftynine, a SaaS dashboard concept designed to simplify income recertificatio\" (SaaS dashboard concept design showcase)"
+      },
+      {
+        "id": "1980913554325926314",
+        "note": "@tanjim38: \"Task management dashboard animation. This dashboard opens so many opportunities for me. ht\" (Task management dashboard animation showcase)"
+      },
+      {
+        "id": "2111908741637714209",
+        "note": "@aarondfrancis: \"Men are simple creatures, we just need a fleet dashboard to be happy https://t.co/Dq4185tW\" (Open-source fleet dashboard UI)"
+      },
+      {
+        "id": "1994134435550150740",
+        "note": "@tom_doerr: \"Next.js 16 admin dashboard template with Shadcn UI https://t.co/wJDyCT91eq https://t.co/KL\" (Next.js admin dashboard template with Shadcn)"
+      },
+      {
+        "id": "1998414601302470787",
+        "note": "@tom_doerr: \"Dashboard for Bull, BullMQ, Bee-Queue and GroupMQ https://t.co/cx0qM3ZUUD https://t.co/sSE\" (Queue monitoring dashboard UI)"
+      },
+      {
+        "id": "2125221634101723255",
+        "note": "@shadcnlabs: \"Introducing Panelo UI Build dashboards AI agents can actually run. &gt; Built on @uisdk &g\" (Dashboard UI components/templates for AI agents)"
+      },
+      {
+        "id": "2058588422001029549",
+        "note": "@pontusab: \"Workbench - open-source BullMQ dashboard, drop-in for any Node backend. Flows, metrics, sc\" (Open-source BullMQ dashboard UI)"
+      },
+      {
+        "id": "1882217874309177442",
+        "note": "@tom_doerr: \"Admin dashboard with Shadcn and Vite https://t.co/ls8yMoYm21\" (Admin dashboard template with Shadcn/Vite)"
+      }
+    ]
+  },
+  {
+    "query": "minimal dark UI design",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1902043771493085400",
+        "note": "@tcosta: \"Introducing Oscura—an unapologetically dark and minimal theme based on Fey. 🌘 We’ve been \" (Dark minimal Oscura theme launch)"
+      },
+      {
+        "id": "2115835047140040960",
+        "note": "@disco_lu: \"I think perspective mockups are coming back, so here's some incredibly work in progress st\" (UI mockup with dark sidebar design)"
+      },
+      {
+        "id": "2091872121857437849",
+        "note": "@kvnkld: \"AI Agent Approval Cards / Dark Mode https://t.co/FEdLbsAesB\" (AI agent approval cards dark mode UI)"
+      },
+      {
+        "id": "2094920434462380517",
+        "note": "@stylessh: \"i've always wanted a clean email client for my custom domains, so here's redakt. it's an o\" (Minimalist email client interface design)"
+      },
+      {
+        "id": "2127455504540815637",
+        "note": "@rhyshanak: \"introducing yoji, a minimal agentic workspace that organizes everything you need (agents, \" (Minimal agentic workspace interface)"
+      }
+    ]
+  },
+  {
+    "query": "landing page design inspiration",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1971314577477636591",
+        "note": "@uisavior: \"Go-to sites for design inspiration Web design → https://t.co/vy0wk4Vy0M Landing pages → ht\" (Lists landing page inspiration sites directly)"
+      },
+      {
+        "id": "2114049200749175174",
+        "note": "@elayadesigns: \"I designed all of these landing pages in the last two months, using @higgsfield , Claude, \" (Shows designed landing pages)"
+      },
+      {
+        "id": "1920449257259123101",
+        "note": "@breejeanadkat: \"Anatomy of a high-converting app landing page https://t.co/mZ3NEGcy7e\" (Landing page anatomy/design breakdown)"
+      },
+      {
+        "id": "2056384261977227301",
+        "note": "@tranmautritam: \"There's a gallery for navbars. For footers. Even 404s. Niche UI inspiration sites have qui\" (Hero section and UI inspiration galleries)"
+      },
+      {
+        "id": "1786432239275807192",
+        "note": "@helloitsolly: \"Landing Pages Explained is the only directory of awesome landing pages that includes teard\" (Directory of awesome landing pages with teardowns)"
+      },
+      {
+        "id": "1925992954826572238",
+        "note": "@hewarsaber: \"Anatomy of High-Converting Landing Page (Bookmark it) https://t.co/VkoaEIoQTG\" (High-converting landing page anatomy)"
+      },
+      {
+        "id": "1818642092815794417",
+        "note": "@antonyomonke: \"Hikari the Open Source SaaS Starter Template using Next.js 14, Stripe and Supabase is now \" (SaaS starter with complete landing page/hero)"
+      },
+      {
+        "id": "2077025668446175378",
+        "note": "@withden_: \"Announcing PaceUI v2 The absolute easiest way to build clean, modern web apps using @shadc\" (UI kit includes landing page templates)"
+      }
+    ]
+  },
+  {
+    "query": "design tokens and color system",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2108574564586332615",
+        "note": "@shadcn: \"Alright, I've made the shadcn/ui skills really good at 𝙳𝙴𝚂𝙸𝙶𝙽.𝚖𝚍. Ask for a design\" (Design system generation includes colors and tokens.)"
+      },
+      {
+        "id": "2068331748795043999",
+        "note": "@voxyz_ai: \"one more thing, found a site with 𝟮,𝟬𝟬𝟬+ 𝗰𝗼𝗺𝗽𝗹𝗲𝘁𝗲 𝗱𝗲𝘀𝗶𝗴𝗻 𝘀𝘆𝘀𝘁𝗲𝗺𝘀,\" (Design systems with color palette and tokens.)"
+      },
+      {
+        "id": "2126366540736172349",
+        "note": "@maybepratikk: \"every internal tool i start from scratch looks terrible on day one, so i spent two days fi\" (Design system lab generates colors, tokens, contrast checks.)"
+      },
+      {
+        "id": "2046624729403142320",
+        "note": "@stitchbygoogle: \"Today, we’re open-sourcing the draft specification for DESIGN.md, so it can be used across\" (DESIGN.md tokens section and color purpose.)"
+      },
+      {
+        "id": "2085289812638961905",
+        "note": "@tom_doerr: \"Extracts logos, colors, typography, and borders from any website into design tokens. https\" (Extracts colors and typography into design tokens.)"
+      },
+      {
+        "id": "2124828365823615017",
+        "note": "@emilkowalski: \"A good design system makes it harder for both humans and AI agents to make bad decisions. \" (Primitive and semantic tokens with theme switching.)"
+      },
+      {
+        "id": "2072051370547409215",
+        "note": "@tom_doerr: \"Extracts website design systems into tokens with one command https://t.co/vCNjrnDoLl https\" (Extracts website design systems into tokens.)"
+      },
+      {
+        "id": "1625955233112199170",
+        "note": "@tone_row_: \"🤔 UI from @shadcn ➕ custom @tailwindcss color palettes 🟰 custom app design systems in mi\" (Custom Tailwind color palettes for app design systems.)"
+      }
+    ]
+  },
+  {
+    "query": "typography for interfaces",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2074137277085733319",
+        "note": "@jakubkrehel: \"Introducing a new Interfaces issue, Typography Manual for the Web. Typography on the web i\" (Typography manual for web interfaces; directly on intent.)"
+      },
+      {
+        "id": "1970847957625811207",
+        "note": "@madebydaybreak: \"Published today: A new (or rather, old) approach to typography on the web. Typography is t\" (Web typography system; type not just tokens.)"
+      },
+      {
+        "id": "2077414318597869956",
+        "note": "@jakubkrehel: \"A couple of examples before and after using /better-typography and /better-ui. https://t.c\" (Before/after examples of better typography in UI.)"
+      },
+      {
+        "id": "2107825520339537955",
+        "note": "@micka_design: \"My Typography cheat sheet is out. https://t.co/tSXGXHq4fp The secret for how all my compon\" (Typography cheat sheet for components and libraries.)"
+      },
+      {
+        "id": "2019595242849333530",
+        "note": "@nuevo_tokyo: \"UI CAN SAFE LIVES — we LOVE what the team at VOLVO has done for their legacy on safety → T\" (Volvo typography system for driver interface.)"
+      }
+    ]
+  },
+  {
+    "query": "smooth UI animation",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2106023808255623288",
+        "note": "@neropursue: \"The best UI components ready to use. Save this 👇 https://t.co/U431AfZxJj — Beautiful Reac\" (smooth UI transitions and spring animations)"
+      },
+      {
+        "id": "2119487865310822695",
+        "note": "@s1dashu: \"Recorded live on @omarchy. https://t.co/4qXq1VFJeF renders its UI on the GPU, written in R\" (fluid UI transitions in notes app)"
+      },
+      {
+        "id": "1892933621612179763",
+        "note": "@101babich: \"💎 UI Animation Duration Cheatsheet Motion effects should be quick, subtle, and purposeful\" (UI animation duration cheatsheet)"
+      },
+      {
+        "id": "2107787667396055512",
+        "note": "@houdayfadesign: \"The best UI component libraries worth bookmarking. https://t.co/ECOKroIPbJ Beautiful React\" (UI libraries with smooth animations)"
+      },
+      {
+        "id": "2102617041798836338",
+        "note": "@0xurvish: \"useLayouts 2.0 is finally here A Library of animated UI components for building great inte\" (animated UI components library)"
+      },
+      {
+        "id": "2039740163979698413",
+        "note": "@nextjs: \"New agent skill: 𝚛𝚎𝚊𝚌𝚝-𝚟𝚒𝚎𝚠-𝚝𝚛𝚊𝚗𝚜𝚒𝚝𝚒𝚘𝚗𝚜 Add React <𝚅𝚒𝚎𝚠𝚃𝚛𝚊𝚗𝚜\ud835\" (React ViewTransition animations)"
+      },
+      {
+        "id": "2023309875779096675",
+        "note": "@qingq77: \"发现个有意思的东西，物理弹簧动画+SVG gooey变形。 一个基于物理引擎‘有主见’的 React Toast 通知组件库，主打流畅的动画体验和开箱即用的美观设计。 https:\" (spring physics toast animations)"
+      },
+      {
+        "id": "1933435124575539530",
+        "note": "@karabharat: \"⚡️ Animate UI: Open-Source animated components built with React, TypeScript, Tailwind CSS,\" (animated UI components)"
+      }
+    ]
+  },
+  {
+    "query": "3D hero section for a website",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2074848674694451490",
+        "note": "@athrix_codes: \"Just i found crazy repo WebGL ASCII ASCII + WebGL + 3D = Damn ❄️ Repo: https://t.co/900Yyx\" (WebGL 3D ASCII shader animation)"
+      },
+      {
+        "id": "1973035146812051845",
+        "note": "@npm_i_shaders: \"Here’s a first look at the Shaders Design Editor ✨ From blank canvas to interactive hero s\" (WebGPU shader editor for interactive hero section)"
+      },
+      {
+        "id": "1959169905573400636",
+        "note": "@repalash: \"webgi - realistic rendering for three.js is now free! With a new website for developers. I\" (Three.js realistic 3D web rendering)"
+      },
+      {
+        "id": "2083221614595051602",
+        "note": "@heynavtoor: \"Apple's product pages have that scroll effect. The camera flies through a 3D world. Produc\" (Three.js 3D scroll website breakdown)"
+      },
+      {
+        "id": "2079267787298746709",
+        "note": "@mengto: \"A skill that turns a single image into editable Three.js code. Instead of a static asset, \" (Image-to-Three.js code for web 3D)"
+      },
+      {
+        "id": "2110430573424783403",
+        "note": "@teddarific: \"Introducing Anatomy-Asset, a fork off @wheresryan22's amazing Anatomy skill. I tuned the s\" (Landing page example with WebGL/3D)"
+      },
+      {
+        "id": "2034410464424382824",
+        "note": "@pbakaus: \"Introducing Radiant: 80+ production-ready shaders and visual effects for the web. 0 depend\" (Web shader effects library for heroes)"
+      },
+      {
+        "id": "2077012515402264761",
+        "note": "@npm_i_shaders: \"Introducing Shaders v3 🔥 Our biggest release yet. Built for design engineers who ship mag\" (WebGPU shader effects for web)"
+      }
+    ]
+  },
+  {
+    "query": "shadcn ui components",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2085083695401078912",
+        "note": "@shadcn: \"New component: Questionnaire. Use it to build multi-step question flows, like agents askin\" (Official new Questionnaire component for shadcn/ui)"
+      },
+      {
+        "id": "1908129543488946285",
+        "note": "@ajaypatel_aj: \"Introducing our New ShadCN open-source Project 🤩 Your go-to collection of pre-built ShadC\" (ShadCN component collection and registry)"
+      },
+      {
+        "id": "1910724600729632842",
+        "note": "@serhii_be: \"Today I’m excited to announce the start of a project I’ve dreamed about for years: ui/pub \" (Registry of shadcn components, blocks, templates)"
+      },
+      {
+        "id": "1957469615056961554",
+        "note": "@akash_3444: \"Introducing https://t.co/FlWBTX2nVG @shadcn ui components you know and love, now built on \" (Shadcn components ported to Base UI)"
+      },
+      {
+        "id": "1994730615170908187",
+        "note": "@shadcnstudio: \"📑 Shadcn Tabs Organize content with 26 tab variants for dashboards, settings, and multi-s\" (Shadcn Tabs component variants presented)"
+      },
+      {
+        "id": "1991299770921709622",
+        "note": "@mruprizing: \"Introduction to Auth CN A full-stack component library made for @better_auth using the @sh\" (Auth component library using shadcn registry)"
+      },
+      {
+        "id": "2028859282339373512",
+        "note": "@livekit: \"Introducing Agents UI, an open-source @shadcn component library for building polished Reac\" (Shadcn component library for voice agents)"
+      },
+      {
+        "id": "2023672772782592025",
+        "note": "@ctatedev: \"Introducing Generative shadcn/ui for json-render @𝚓𝚜𝚘𝚗-𝚛𝚎𝚗𝚍𝚎𝚛/𝚜𝚑𝚊𝚍𝚌𝚗 36 re\" (36 ready-to-use shadcn/ui components)"
+      }
+    ]
+  },
+  {
+    "query": "icon set for apps",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2014160021593141581",
+        "note": "@bekacru: \"Introducing Better Icons The MCP server for searching and retrieving icons - 200,000+ icon\" (MCP icon search with 200k+ icons)"
+      },
+      {
+        "id": "2073456680386580878",
+        "note": "@athrix_codes: \"Just i found hidden gem Reicon Having 2700+ icons 😳 Damn ❄️ Web: https://t.co/q8SDXPQfFr \" (Reicon 2700+ SVG icon set)"
+      },
+      {
+        "id": "1864712485049344370",
+        "note": "@webalys: \"📌 Bookmark this for your next project: 🖤 100,000 free icons 🖤 Easy customization 🖤 Cop\" (100,000 free curated icon sets)"
+      },
+      {
+        "id": "1975161678313791878",
+        "note": "@ash_uxi: \"blur. align. unblur. https://t.co/ANOy1BKevb\" (Pikaicon 5000+ high-quality icon pack)"
+      },
+      {
+        "id": "1853199551902925204",
+        "note": "@pqoqubbw: \"@pontusab animated icons! https://t.co/7zmLcwlmAb\" (Animated icons library link)"
+      },
+      {
+        "id": "2059261433091850706",
+        "note": "@howtoai_: \"Someone open-sourced a library of every tech logo you've ever needed as clean, optimized S\" (Developer-icons SVG tech logo library)"
+      },
+      {
+        "id": "1853335153403375662",
+        "note": "@d__raptis: \"Beautiful animated icons to copy/paste directly into your React. JS code. → https://t.co/n\" (Animated icon library for React)"
+      },
+      {
+        "id": "2117800127675109468",
+        "note": "@creativedash: \"12 agents. One goal: 100,000 icons. They're drawing and refining around the clock, live. Y\" (100,000-icon library via MCP)"
+      }
+    ]
+  },
+  {
+    "query": "liquid glass glassmorphism effect",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2063811161230102985",
+        "note": "@jeantimex: \"Finally, for the SVG liquid glass effect, I implemented Inigo Quilez's smooth union blendi\" (SVG liquid glass effect implementation details)"
+      },
+      {
+        "id": "2124806474492723244",
+        "note": "@bilalgursen777: \"Liquid Glass is now built on @uisdk. Keyboard, focus, forms and ARIA come from UI SDK. The\" (Liquid Glass WebGL shader UI)"
+      },
+      {
+        "id": "2127449712064172086",
+        "note": "@kelvinzhg: \"Glisse 1.0 is out. 🫧 Apple’s Liquid Glass, now in React. - 23 components - 4 different Gl\" (Apple Liquid Glass React components)"
+      },
+      {
+        "id": "1773319332707328319",
+        "note": "@lepikhinb: \"✨ Realistic backdrop glass with Tailwind CSS. Headers with glass effect are pretty common \" (Realistic backdrop glass Tailwind CSS)"
+      },
+      {
+        "id": "2091347438506562018",
+        "note": "@delroy715: \"如果你的网站或者APP接入的有AI功能，需要显示AI思考动画组件，给兄弟们 推荐一个拿来即用的开源仓库 一个基于 WebGPU 的实时液态玻璃球编辑器（Liquid Orb Edi\" (WebGPU liquid glass orb editor)"
+      },
+      {
+        "id": "2062934834402799710",
+        "note": "@abjt14: \"We’ve achieved glass on the web ✨ Real refractions. Real DOM. And it works everywhere. Yes\" (Glass on web with real refractions)"
+      },
+      {
+        "id": "2125638142430757355",
+        "note": "@vaunblu: \"A black overlay behind a sheet dims everything by the same amount, so the screen goes mudd\" (Layered backdrop-filter blur technique)"
+      }
+    ]
+  },
+  {
+    "query": "chart and data visualization design",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2094719194302706136",
+        "note": "@lieflat_3: \"一个 skill，让你做出顶级审美的图表。 我开源的 Lieflat Charts 已经在 GitHub 2k star 啦～它是一套数据可视化与报告生成 skill，可供 Mox\" (Open-source chart/dataviz skill with many chart types)"
+      },
+      {
+        "id": "2082516095945089509",
+        "note": "@mattietk: \"Tanstack have a new charting/dataviz library! 😍 https://t.co/U21B8uozlf\" (New TanStack charting/dataviz library)"
+      },
+      {
+        "id": "2048740684082053391",
+        "note": "@legionsdev: \"Introducing Evilcharts An open-source chart UI website built with shadcn/ui and recharts, \" (Open-source chart UI library with recharts)"
+      },
+      {
+        "id": "1822358850714099887",
+        "note": "@rds_agi: \"zoomable chart with brush made with @shadcn charts open sourced under MIT license inspired\" (Zoomable chart component with shadcn charts)"
+      },
+      {
+        "id": "2115675118357909597",
+        "note": "@malikyoloo: \"Introducing, 100% free charts kit for you guys. Spent whole damn month working on this 62 \" (Free kit with 62 chart components)"
+      },
+      {
+        "id": "2111472054293913749",
+        "note": "@kepano: \"This is Pele, my new rendering library for diagrams and charts, compatible with the latest\" (Pele rendering library for diagrams and charts)"
+      }
+    ]
+  },
+  {
+    "query": "mobile app UI design",
+    "class": "visual",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1974048913372918098",
+        "note": "@abmankendrick: \"UI/UX Designers, you can now access a complete set of mobile UI components without startin\" (Mobile app UI component design system resource.)"
+      },
+      {
+        "id": "2037093076619939989",
+        "note": "@abmankendrick: \"UI/UX Designers, you can now access a complete set of mobile UI components without startin\" (Mobile app UI component design system resource.)"
+      },
+      {
+        "id": "1475386225569632256",
+        "note": "@designersaha: \"4. Mobbin Save hours of UI &amp; UX research with our library of 50,000+ fully searchable \" (Library of mobile app screenshots for UI research.)"
+      },
+      {
+        "id": "2069411833048596852",
+        "note": "@expo: \"👨‍🎨 We're sharing a formula for making vibe-coded apps look professional. It's a deconst\" (Mobile app design polish principles and examples.)"
+      },
+      {
+        "id": "1853705125015306658",
+        "note": "@denisjeliazkov: \"My favourite libraries of mobile and web interface patterns ↳ https://t.co/GmZ3hIfkZ3 ↳ ht\" (Mobile and web interface pattern libraries.)"
+      },
+      {
+        "id": "1908557854136557883",
+        "note": "@markknd: \"Wanna design an app for iOS? Here's a full guide on paddings Save it for later: 🧵 https:/\" (iOS app padding design guide.)"
+      },
+      {
+        "id": "2119378104892211287",
+        "note": "@raminnasibov: \"Cinema app design that shows you the view from your seat before you book. https://t.co/3Yp\" (Cinema app UI design inspiration.)"
+      }
+    ]
+  },
+  {
+    "query": "legjobb helyi modell Macen",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "local-mac",
+    "relevant": [
+      {
+        "id": "2043680352200249663",
+        "note": "@gkisokay: \"Local LLM Cheat Sheet: 16GB Edition (4.13.26) Most people building Hermes or OpenClaw agen\" (Explicit local LLM cheat sheet for Mac Mini 16GB)"
+      },
+      {
+        "id": "2046562542202536367",
+        "note": "@gkisokay: \"The Local LLM cheat sheet for your 16GB RAM device I pulled together a lineup of small mod\" (Local LLM cheat sheet for 16GB Mac device)"
+      },
+      {
+        "id": "2046515626143846521",
+        "note": "@0xsero: \"Actually useful local models to run on < 1000$ - 24GB vram (4090, 3090) - 24GB Mac Qwen3.6\" (Useful local models listed for 24GB Mac)"
+      },
+      {
+        "id": "1991196900876304527",
+        "note": "@fguzmanai: \"Welcome VibeThinker-1.5B to MLX! 🚀 This 1.5B model is competitive with GPT-OSS-20B and Mi\" (Specific small model to run locally on Mac)"
+      },
+      {
+        "id": "2112944385415426249",
+        "note": "@richardsocher: \"Introducing Flint, @Recursive_SI’s first model: a fast local coding model built with our a\" (Local coding model with MacBook performance)"
+      },
+      {
+        "id": "2099534388367114515",
+        "note": "@m_newhaus: \"A trending 4B model optimized for local use. Spark-X2.5-4B combines native 1M context, 200\" (Local model with Apple Silicon MLX support)"
+      },
+      {
+        "id": "1950263476271947922",
+        "note": "@reach_vb: \"BOOM! Latest Qwen 30B A3B 2507 running blazingly fast on Mac powered by MLX 💥 mlx_lm.chat\" (Qwen model running fast on Mac via MLX)"
+      },
+      {
+        "id": "2047538207852798325",
+        "note": "@jun_song: \"전체 오픈소스 로컬LLM 모델 성능 비교표 아래 맥에서 구동 가능 Qwen3.6-27b : 32gb Minimax-M2.7 : 64gb~ DeepSeek-V4-F\" (Local LLM comparison table runnable on Mac)"
+      }
+    ]
+  },
+  {
+    "query": "best local model on a Mac",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "local-mac",
+    "relevant": [
+      {
+        "id": "2043680352200249663",
+        "note": "@gkisokay: \"Local LLM Cheat Sheet: 16GB Edition (4.13.26) Most people building Hermes or OpenClaw agen\" (Cheat sheet of models for 16GB Mac Mini)"
+      },
+      {
+        "id": "2046515626143846521",
+        "note": "@0xsero: \"Actually useful local models to run on < 1000$ - 24GB vram (4090, 3090) - 24GB Mac Qwen3.6\" (Lists useful local models including 24GB Mac)"
+      },
+      {
+        "id": "2046562542202536367",
+        "note": "@gkisokay: \"The Local LLM cheat sheet for your 16GB RAM device I pulled together a lineup of small mod\" (Local LLM cheat sheet for 16GB Mac)"
+      },
+      {
+        "id": "2112944385415426249",
+        "note": "@richardsocher: \"Introducing Flint, @Recursive_SI’s first model: a fast local coding model built with our a\" (Fast local coding model benchmarked on MacBook)"
+      },
+      {
+        "id": "2099534388367114515",
+        "note": "@m_newhaus: \"A trending 4B model optimized for local use. Spark-X2.5-4B combines native 1M context, 200\" (Local 4B model with MLX Apple Silicon support)"
+      },
+      {
+        "id": "1950263476271947922",
+        "note": "@reach_vb: \"BOOM! Latest Qwen 30B A3B 2507 running blazingly fast on Mac powered by MLX 💥 mlx_lm.chat\" (Qwen 30B running fast on Mac via MLX)"
+      },
+      {
+        "id": "2047538207852798325",
+        "note": "@jun_song: \"전체 오픈소스 로컬LLM 모델 성능 비교표 아래 맥에서 구동 가능 Qwen3.6-27b : 32gb Minimax-M2.7 : 64gb~ DeepSeek-V4-F\" (Comparison table of Mac-runnable local LLMs)"
+      },
+      {
+        "id": "2123953913342935486",
+        "note": "@exolabs: \"We worked with @thinkymachines to make Inkling 2 Mini run fast locally: - 210 tok/sec deco\" (Inkling 2 Mini benchmarked locally on Macs)"
+      }
+    ]
+  },
+  {
+    "query": "beszédfelismerő modell",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "asr",
+    "relevant": [
+      {
+        "id": "2019707678663360690",
+        "note": "@huggingmodels: \"Ever tried to build a speech recognition system and hit a wall with language support? Meet\" (Multilingual speech recognition model for 1,100 languages)"
+      },
+      {
+        "id": "2117630688904012268",
+        "note": "@soniox_ai: \"Introducing Soniox STT v6, the world’s first speech recognition model that knows what your\" (New speech recognition STT model release)"
+      },
+      {
+        "id": "2101778156353187922",
+        "note": "@svpino: \"This new model does something really cool: It turns speech into text as you speak. This is\" (Speech-to-text model turning speech into text)"
+      },
+      {
+        "id": "2032334250993934460",
+        "note": "@huggingmodels: \"Meet a game-changer in speech AI: a streaming ASR model that transcribes speech in real-ti\" (Streaming ASR model for real-time transcription)"
+      },
+      {
+        "id": "2019068826097213953",
+        "note": "@mistralai: \"Introducing Voxtral Transcribe 2, next-gen speech-to-text models by @MistralAI. State-of-t\" (Speech-to-text transcription model release)"
+      },
+      {
+        "id": "2104617131920748857",
+        "note": "@fishaudio: \"Today, we're ending boring transcripts. Fish Audio’s ASR model now: → Identifies different\" (ASR/STT model with speaker and emotion labels)"
+      },
+      {
+        "id": "1894821477230485570",
+        "note": "@elevenlabs: \"Introducing Scribe — the most accurate Speech to Text model. It has the highest accuracy o\" (Speech-to-text model release with benchmarks)"
+      },
+      {
+        "id": "1889724402239143991",
+        "note": "@deepgramai: \"Nova-3, our most advanced speech-to-text, is here! ⚡️ ✅ Leads in accuracy by 54.2% (stream\" (Advanced speech-to-text ASR model release)"
+      }
+    ]
+  },
+  {
+    "query": "speech recognition model",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "asr",
+    "relevant": [
+      {
+        "id": "2019707678663360690",
+        "note": "@huggingmodels: \"Ever tried to build a speech recognition system and hit a wall with language support? Meet\" (MMS multilingual speech recognition model)"
+      },
+      {
+        "id": "2117630688904012268",
+        "note": "@soniox_ai: \"Introducing Soniox STT v6, the world’s first speech recognition model that knows what your\" (Soniox STT v6 speech recognition model)"
+      },
+      {
+        "id": "2037159129345614174",
+        "note": "@cohere: \"Introducing: Cohere Transcribe – a new state-of-the-art in open source speech recognition.\" (Cohere Transcribe speech-to-text model)"
+      },
+      {
+        "id": "2101778156353187922",
+        "note": "@svpino: \"This new model does something really cool: It turns speech into text as you speak. This is\" (R2T2 streaming speech-to-text model)"
+      },
+      {
+        "id": "2032334250993934460",
+        "note": "@huggingmodels: \"Meet a game-changer in speech AI: a streaming ASR model that transcribes speech in real-ti\" (Streaming ASR model release)"
+      },
+      {
+        "id": "1894821477230485570",
+        "note": "@elevenlabs: \"Introducing Scribe — the most accurate Speech to Text model. It has the highest accuracy o\" (ElevenLabs Scribe speech-to-text model)"
+      },
+      {
+        "id": "2019068826097213953",
+        "note": "@mistralai: \"Introducing Voxtral Transcribe 2, next-gen speech-to-text models by @MistralAI. State-of-t\" (Voxtral Transcribe speech-to-text models)"
+      },
+      {
+        "id": "2100430310257144050",
+        "note": "@dr_cintas: \"This new 2B open-source speech model transcribes in real time with 200ms latency 🤯 It’s c\" (Confucius R2T2 streaming ASR model)"
+      }
+    ]
+  },
+  {
+    "query": "vektor adatbázis RAG-hoz",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "vectordb",
+    "relevant": [
+      {
+        "id": "1923979075770778060",
+        "note": "@victor_explore: \"I present to you my AI automation that converts your Google Drive folder to RAG vector dat\" (Automation syncs Google Drive to RAG vector database.)"
+      },
+      {
+        "id": "2006054445243912262",
+        "note": "@0x0sojalsec: \"This repo just shrinks 60 million text chunks from 201 GB to just 6 GB without any loss in\" (LEANN vector database compresses RAG indexes.)"
+      },
+      {
+        "id": "1927407393291329720",
+        "note": "@victor_explore: \"I'm giving away my ultimate Google Drive to RAG automation for free ☺️ It syncs your Googl\" (Syncs Google Drive with RAG vector store.)"
+      },
+      {
+        "id": "1961768365669892223",
+        "note": "@akshay_pachaar: \"A new embedding model cuts vector DB costs by ~200x. It also outperforms OpenAI and Cohere\" (Embedding model cuts vector DB costs; uses Atlas Vector Search for RAG.)"
+      },
+      {
+        "id": "1835505746009551354",
+        "note": "@saboo_shubham_: \"Follow this code walkthrough blog for step-by-step instructions to build the AutoRAG app w\" (Walkthrough builds AutoRAG app with vector database.)"
+      },
+      {
+        "id": "2074504071780659259",
+        "note": "@tom_doerr: \"Open source RAG as a service to spin up vector search and chat APIs in under 5 minutes htt\" (Open-source RAG service spins up vector search APIs.)"
+      },
+      {
+        "id": "2006304107196539292",
+        "note": "@alex_prompter: \"🚨 RAG is broken and nobody's talking about it. Stanford just exposed the fatal flaw killi\" (Semantic collapse in RAG vector embeddings/search.)"
+      },
+      {
+        "id": "2049445928788963433",
+        "note": "@akshay_pachaar: \"Vector DBs can't reason. Top-k similarity ranks chunks one at a time against a query. That\" (Vector DB limitations in RAG; GraphRAG alternative.)"
+      }
+    ]
+  },
+  {
+    "query": "vector database for RAG",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "vectordb",
+    "relevant": [
+      {
+        "id": "1923979075770778060",
+        "note": "@victor_explore: \"I present to you my AI automation that converts your Google Drive folder to RAG vector dat\" (Google Drive to RAG vector database automation)"
+      },
+      {
+        "id": "1961768365669892223",
+        "note": "@akshay_pachaar: \"A new embedding model cuts vector DB costs by ~200x. It also outperforms OpenAI and Cohere\" (Embedding model and MongoDB vector search for RAG)"
+      },
+      {
+        "id": "1835505746009551354",
+        "note": "@saboo_shubham_: \"Follow this code walkthrough blog for step-by-step instructions to build the AutoRAG app w\" (AutoRAG app with GPT-4o and vector database)"
+      },
+      {
+        "id": "1888429372656529635",
+        "note": "@saboo_shubham_: \"Easiest way to build end-to-end RAG apps with local LLMs. Chipper connects everything from\" (End-to-end RAG apps with vector database)"
+      },
+      {
+        "id": "1866516349226271186",
+        "note": "@mervinpraison: \"Self-hosted AI Starter Kit with RAG AI Agents: 🧠 LLM @ollama @AIatMeta Llama 3.2 🗃️ Vect\" (Self-hosted RAG agents with pgvector database)"
+      },
+      {
+        "id": "1927407393291329720",
+        "note": "@victor_explore: \"I'm giving away my ultimate Google Drive to RAG automation for free ☺️ It syncs your Googl\" (Google Drive and RAG vector store sync)"
+      },
+      {
+        "id": "2006054445243912262",
+        "note": "@0x0sojalsec: \"This repo just shrinks 60 million text chunks from 201 GB to just 6 GB without any loss in\" (LEANN vector database compresses RAG indexes)"
+      },
+      {
+        "id": "2074504071780659259",
+        "note": "@tom_doerr: \"Open source RAG as a service to spin up vector search and chat APIs in under 5 minutes htt\" (RAG service with vector search APIs)"
+      }
+    ]
+  },
+  {
+    "query": "memória kódoló ágenseknek",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "agent-memory",
+    "relevant": [
+      {
+        "id": "2000998273084264531",
+        "note": "@letta_ai: \"We're releasing Letta Code, a memory-first coding agent - open source (apache 2.0) - model\" (Memory-first coding agent Letta Code)"
+      },
+      {
+        "id": "2069464131334451297",
+        "note": "@mem0ai: \"We gave Pi Code persistent memory with Mem0 Launching the Mem0 plugin for Pi Code: persist\" (Persistent memory plugin for Pi Code)"
+      },
+      {
+        "id": "1997367076818718874",
+        "note": "@0xsero: \"I’m starting my own CLI agent from scratch with Zig, the main differentiator is going to b\" (CLI coding agent with memory graph)"
+      },
+      {
+        "id": "2081680037544427793",
+        "note": "@thisguyknowsai: \"Another WTF moment. A developer just open-sourced a coding agent harness that boots 245x f\" (Coding agent harness with semantic memory graph)"
+      },
+      {
+        "id": "2058150788455616629",
+        "note": "@daniel_mac8: \"How to setup persistent Codex memory in Obsidian 1. Copy the below prompt into Codex. The \" (Persistent Codex memory in Obsidian)"
+      },
+      {
+        "id": "2040464362088067096",
+        "note": "@suryanshti777: \"🚨 You're wasting hours re-explaining context to Claude. This open-source Obsidian vault g\" (Obsidian vault gives Claude Code memory)"
+      },
+      {
+        "id": "2052414402599543162",
+        "note": "@roundtablespace: \"Obsidian Mind gives Claude Code persistent memory through an Obsidian vault. Start a sessi\" (Obsidian Mind persistent memory for Claude Code)"
+      }
+    ]
+  },
+  {
+    "query": "memory for coding agents",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "agent-memory",
+    "relevant": [
+      {
+        "id": "2000998273084264531",
+        "note": "@letta_ai: \"We're releasing Letta Code, a memory-first coding agent - open source (apache 2.0) - model\" (memory-first coding agent)"
+      },
+      {
+        "id": "2069464131334451297",
+        "note": "@mem0ai: \"We gave Pi Code persistent memory with Mem0 Launching the Mem0 plugin for Pi Code: persist\" (persistent memory plugin for Pi Code)"
+      },
+      {
+        "id": "2029430826128293906",
+        "note": "@meta_alchemist: \"AI normally sucks at memory retrieval both you and your AI hate that Here are the top 10 o\" (memory layers for Claude/Codex agents)"
+      },
+      {
+        "id": "2002098307527827676",
+        "note": "@factoryai: \"To solve long-running agents, one must first solve context compression. We evaluated compa\" (context compression for coding agents)"
+      },
+      {
+        "id": "2081680037544427793",
+        "note": "@thisguyknowsai: \"Another WTF moment. A developer just open-sourced a coding agent harness that boots 245x f\" (semantic memory graph in coding agent)"
+      },
+      {
+        "id": "2058150788455616629",
+        "note": "@daniel_mac8: \"How to setup persistent Codex memory in Obsidian 1. Copy the below prompt into Codex. The \" (persistent Codex memory)"
+      },
+      {
+        "id": "2040464362088067096",
+        "note": "@suryanshti777: \"🚨 You're wasting hours re-explaining context to Claude. This open-source Obsidian vault g\" (Claude Code persistent memory)"
+      },
+      {
+        "id": "2052414402599543162",
+        "note": "@roundtablespace: \"Obsidian Mind gives Claude Code persistent memory through an Obsidian vault. Start a sessi\" (Claude Code persistent memory)"
+      }
+    ]
+  },
+  {
+    "query": "dashboard dizájn",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "dashboard",
+    "relevant": [
+      {
+        "id": "2117624804664647707",
+        "note": "@postiauxcharles: \"Blender 3D mockup, fully prototyped, 4 rendered scenes in 1 hour. I let Opus 5.5 do all th\" (dashboard redesign process and mockup)"
+      },
+      {
+        "id": "2115609568407368119",
+        "note": "@nizamdesign: \"Introducing Fiftynine, a SaaS dashboard concept designed to simplify income recertificatio\" (SaaS dashboard concept design)"
+      },
+      {
+        "id": "1980913554325926314",
+        "note": "@tanjim38: \"Task management dashboard animation. This dashboard opens so many opportunities for me. ht\" (task management dashboard animation)"
+      },
+      {
+        "id": "1994134435550150740",
+        "note": "@tom_doerr: \"Next.js 16 admin dashboard template with Shadcn UI https://t.co/wJDyCT91eq https://t.co/KL\" (admin dashboard template with Shadcn)"
+      },
+      {
+        "id": "1882217874309177442",
+        "note": "@tom_doerr: \"Admin dashboard with Shadcn and Vite https://t.co/ls8yMoYm21\" (admin dashboard with Shadcn and Vite)"
+      },
+      {
+        "id": "2125221634101723255",
+        "note": "@shadcnlabs: \"Introducing Panelo UI Build dashboards AI agents can actually run. &gt; Built on @uisdk &g\" (dashboard UI components and templates)"
+      },
+      {
+        "id": "2056292957922206100",
+        "note": "@tom_doerr: \"Next.js 16 dashboard starter with Better-Auth https://t.co/ZRmrMFcTeS https://t.co/LXwti18\" (Next.js dashboard starter template)"
+      },
+      {
+        "id": "2026917441583067618",
+        "note": "@salungprastyo: \"sales dashboard in dark mode, thoughts? https://t.co/9BEjM5vcTD\" (sales dashboard dark mode design)"
+      }
+    ]
+  },
+  {
+    "query": "dashboard UI design",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "dashboard",
+    "relevant": [
+      {
+        "id": "1980913554325926314",
+        "note": "@tanjim38: \"Task management dashboard animation. This dashboard opens so many opportunities for me. ht\" (Task management dashboard animation shown)"
+      },
+      {
+        "id": "2125221634101723255",
+        "note": "@shadcnlabs: \"Introducing Panelo UI Build dashboards AI agents can actually run. &gt; Built on @uisdk &g\" (Dashboard UI kit for building dashboards)"
+      },
+      {
+        "id": "1994134435550150740",
+        "note": "@tom_doerr: \"Next.js 16 admin dashboard template with Shadcn UI https://t.co/wJDyCT91eq https://t.co/KL\" (Next.js admin dashboard template with Shadcn)"
+      },
+      {
+        "id": "2099447410804035806",
+        "note": "@marcelkargul: \"built the full CRM dashboard in Next.js in around 2 days 😍 with the help of Claude Fable \" (Full CRM dashboard built in Next.js)"
+      },
+      {
+        "id": "2034034576893612113",
+        "note": "@heynavtoor: \"🚨 Governments pay millions for this. Someone just open sourced it for free. It's called C\" (Jarvis-style monitoring dashboard UI)"
+      },
+      {
+        "id": "2028022503319203926",
+        "note": "@nyk_builderz: \"We just open-sourced Mission Control — our dashboard for AI agent orchestration. 26 panels\" (Mission Control dashboard for agent orchestration)"
+      },
+      {
+        "id": "2114866114136310061",
+        "note": "@marcelkargul: \"finally made it open-source! enjoy 😉 https://t.co/OgVtU8IAFu https://t.co/GQ0QEQHtk0\" (Open-source calendar dashboard UI)"
+      },
+      {
+        "id": "1944222006599463011",
+        "note": "@saboo_shubham_: \"Vibe Kanban lets you orchestrate multiple AI coding agents in parallel. Switch between Cla\" (Vibe Kanban task dashboard for agents)"
+      }
+    ]
+  },
+  {
+    "query": "weboldalak adatainak kinyerése LLM-hez",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "scraping",
+    "relevant": [
+      {
+        "id": "1925930945137254629",
+        "note": "@lioronai: \"You can now crawl entire websites and extract LLM-ready data with a single tool. Crawl4AI \" (Crawl4AI crawls sites into LLM-ready data)"
+      },
+      {
+        "id": "1850547852205826102",
+        "note": "@rohanpaul_ai: \"🌐 Convert full websites to LLM-compatible semantic markdown or structured data With @fire\" (Firecrawl converts websites to LLM-ready markdown/data)"
+      },
+      {
+        "id": "1778812513028915392",
+        "note": "@jinaai_: \"Feeding webpages to LLMs is crucial for grounding, but it's hard to do right. Scraping web\" (Jina Reader converts URLs into LLM-friendly text)"
+      },
+      {
+        "id": "1863531048757510172",
+        "note": "@dailydoseofds_: \"Web scraping will never be the same! Crawl4AI simplifies web crawling and data extraction,\" (Crawl4AI produces LLM-ready crawled data)"
+      },
+      {
+        "id": "1907773545868034259",
+        "note": "@akshay_pachaar: \"Web scraping will never be the same! Crawl4AI simplifies web crawling and data extraction,\" (Crawl4AI crawls and extracts LLM-ready data)"
+      },
+      {
+        "id": "1949954178261868901",
+        "note": "@tom_doerr: \"turn web pages into LLM-ready data with WaterCrawl https://t.co/z2YV2xcYwA\" (WaterCrawl turns pages into LLM-ready data)"
+      },
+      {
+        "id": "1875745796421034326",
+        "note": "@saboo_shubham_: \"Web crawler for building LLM apps with AI Agents 3 lines to Python code to start extractin\" (Crawler extracts LLM-ready data for AI agents)"
+      },
+      {
+        "id": "1848195249983897947",
+        "note": "@kalyan_kpl: \"OpenAI's Swarm Web Extractor This can autonomously search the web, map entire websites, an\" (Swarm extractor crawls websites with Firecrawl for LLM data)"
+      }
+    ]
+  },
+  {
+    "query": "web scraping for LLMs",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "scraping",
+    "relevant": [
+      {
+        "id": "1778812513028915392",
+        "note": "@jinaai_: \"Feeding webpages to LLMs is crucial for grounding, but it's hard to do right. Scraping web\" (Jina Reader converts URLs to LLM-friendly text)"
+      },
+      {
+        "id": "1875839216275300546",
+        "note": "@tom_doerr: \"LLM Scraper: A TypeScript library that converts webpages into structured data using Large \" (LLM Scraper converts webpages to structured data)"
+      },
+      {
+        "id": "1940049003074478511",
+        "note": "@sumanth_077: \"Web scraping will never be the same! Firecrawl is an open-source framework that takes a UR\" (Firecrawl crawls URLs into clean markdown)"
+      },
+      {
+        "id": "1850547852205826102",
+        "note": "@rohanpaul_ai: \"🌐 Convert full websites to LLM-compatible semantic markdown or structured data With @fire\" (Firecrawl outputs LLM-compatible markdown/structured data)"
+      },
+      {
+        "id": "1907773545868034259",
+        "note": "@akshay_pachaar: \"Web scraping will never be the same! Crawl4AI simplifies web crawling and data extraction,\" (Crawl4AI produces LLM-friendly crawl output)"
+      },
+      {
+        "id": "1863531048757510172",
+        "note": "@dailydoseofds_: \"Web scraping will never be the same! Crawl4AI simplifies web crawling and data extraction,\" (Crawl4AI produces LLM-friendly crawl output)"
+      },
+      {
+        "id": "1925930945137254629",
+        "note": "@lioronai: \"You can now crawl entire websites and extract LLM-ready data with a single tool. Crawl4AI \" (Crawl4AI extracts LLM-ready data)"
+      },
+      {
+        "id": "1902246891565543934",
+        "note": "@_avichawla: \"Check this!! You can get LLM-ready text from ANY website in 2 mins. Using @firecrawl's /ll\" (Firecrawl /llmstxt gives LLM-ready text)"
+      }
+    ]
+  },
+  {
+    "query": "saját MCP szerver építése",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "build-mcp",
+    "relevant": [
+      {
+        "id": "1934544048897060955",
+        "note": "@dailydoseofds_: \"Here's the easiest way to build any MCP server: - Download the FastMCP repo with GitIngest\" (Guide to build any MCP server with FastMCP and Factory.)"
+      },
+      {
+        "id": "1927323347760603138",
+        "note": "@svpino: \"I'm still picking my jaw off the floor with this MCP update: Postman will now automaticall\" (Postman auto-generates MCP server from API; tutorial.)"
+      },
+      {
+        "id": "1912497457444896991",
+        "note": "@_philschmid: \"The easiest way to build an MCP Server using @GoogleDeepMind Gemini 2.5 Pro and get starte\" (Guide to build MCP server using Gemini and FastMCP.)"
+      },
+      {
+        "id": "1911723180445610149",
+        "note": "@pbteja1998: \"Finally (re)launching https://t.co/NrSEJwMpCz 🚀 MCPify is like Lovable/Bolt/V0, but for b\" (MCPify lets you create your own MCP server via AI.)"
+      },
+      {
+        "id": "1902502245855383724",
+        "note": "@dabit3: \"New Video - Build a real-world MCP server with one TypeScript file. • Zero to live in 10 m\" (Live coding guide to build real-world MCP server.)"
+      },
+      {
+        "id": "1966083302369927615",
+        "note": "@whoiskatrin: \"mcp is becoming the default. chatgpt now supports it use agents SDK to build your own MCP \" (Says use Agents SDK to build your own MCP server.)"
+      },
+      {
+        "id": "1950549601838063889",
+        "note": "@speakeasydev: \"⚡️ We can generate a fully functional MCP server faster than you can read this sentence. M\" (Generates MCP server from OpenAPI spec; build guide.)"
+      },
+      {
+        "id": "1930329490439450889",
+        "note": "@dinasaur_404: \"The secret sauce to building an MCP server that doesn't suck? 🧠Memory🧠 Let your server r\" (How he built an MCP server with memory.)"
+      }
+    ]
+  },
+  {
+    "query": "build your own MCP server",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "build-mcp",
+    "relevant": [
+      {
+        "id": "1934544048897060955",
+        "note": "@dailydoseofds_: \"Here's the easiest way to build any MCP server: - Download the FastMCP repo with GitIngest\" (Guide to build any MCP server with FastMCP)"
+      },
+      {
+        "id": "1912497457444896991",
+        "note": "@_philschmid: \"The easiest way to build an MCP Server using @GoogleDeepMind Gemini 2.5 Pro and get starte\" (Easiest way to build MCP server guide)"
+      },
+      {
+        "id": "1927323347760603138",
+        "note": "@svpino: \"I'm still picking my jaw off the floor with this MCP update: Postman will now automaticall\" (Postman automatically builds MCP server from API)"
+      },
+      {
+        "id": "1902502245855383724",
+        "note": "@dabit3: \"New Video - Build a real-world MCP server with one TypeScript file. • Zero to live in 10 m\" (Build real-world MCP server in one TypeScript file)"
+      },
+      {
+        "id": "1911723180445610149",
+        "note": "@pbteja1998: \"Finally (re)launching https://t.co/NrSEJwMpCz 🚀 MCPify is like Lovable/Bolt/V0, but for b\" (MCPify tool for creating your own MCP server)"
+      },
+      {
+        "id": "1966083302369927615",
+        "note": "@whoiskatrin: \"mcp is becoming the default. chatgpt now supports it use agents SDK to build your own MCP \" (Use Agents SDK to build your own MCP server)"
+      },
+      {
+        "id": "1950081362356294011",
+        "note": "@_avichawla: \"You can now deploy any ML model, RAG, or Agent as an MCP server. And it takes just 10 line\" (Deploy model, RAG, agent as MCP server)"
+      },
+      {
+        "id": "1950549601838063889",
+        "note": "@speakeasydev: \"⚡️ We can generate a fully functional MCP server faster than you can read this sentence. M\" (Generate fully functional MCP server from OpenAPI)"
+      }
+    ]
+  },
+  {
+    "query": "AI ágensek kiértékelése",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "agent-evals",
+    "relevant": [
+      {
+        "id": "2008600721554632830",
+        "note": "@dair_ai: \"AI Agent Systems: Architectures, Applications, and Evaluation. https://t.co/JEtqSmB3RA\" (Paper covers AI agent evaluation.)"
+      },
+      {
+        "id": "1994153499513274636",
+        "note": "@tom_doerr: \"Markdown for developing and evaluating AI agents https://t.co/T8XV9sCBCI https://t.co/xqYZ\" (Directly about evaluating AI agents.)"
+      },
+      {
+        "id": "2008515692195123330",
+        "note": "@aurimas_gr: \"I have been developing Agentic Systems for the past few years and the same patterns keep e\" (Eval-driven development template for agents.)"
+      },
+      {
+        "id": "2083879706546315398",
+        "note": "@tom_doerr: \"Future AGI is an open-source platform that combines evaluations, tracing, and guardrails t\" (Eval/tracing platform for AI agents.)"
+      },
+      {
+        "id": "1999135611392053586",
+        "note": "@omarsar0: \"Major new research from Google and MIT. \"More agents is all you need\" has become a mantra \" (Benchmarks agent scaling configurations.)"
+      },
+      {
+        "id": "2125313352796934241",
+        "note": "@valsai: \"Do teams of AI agents finish tasks faster than one agent? Introducing a preview of Vals Sw\" (Benchmark comparing multi-agent vs single agent.)"
+      },
+      {
+        "id": "2006589207196930109",
+        "note": "@langchain: \"https://t.co/7K4z3KYuBC\" (Directly about evaluating deep agents.)"
+      },
+      {
+        "id": "2101454284927959080",
+        "note": "@langchain: \"We tested Jev against LLM judges on accuracy, repeatability, latency, and cost to see whet\" (Agent eval judge tooling.)"
+      }
+    ]
+  },
+  {
+    "query": "evaluating AI agents",
+    "class": "hu-en-pair",
+    "precision": "broad",
+    "pair": "agent-evals",
+    "relevant": [
+      {
+        "id": "1994153499513274636",
+        "note": "@tom_doerr: \"Markdown for developing and evaluating AI agents https://t.co/T8XV9sCBCI https://t.co/xqYZ\" (Resource for developing and evaluating AI agents)"
+      },
+      {
+        "id": "2008600721554632830",
+        "note": "@dair_ai: \"AI Agent Systems: Architectures, Applications, and Evaluation. https://t.co/JEtqSmB3RA\" (Paper covers AI agent evaluation explicitly)"
+      },
+      {
+        "id": "1869222814206906793",
+        "note": "@saboo_shubham_: \"AI developer platform for building LLM apps with AI Agents. Monitor cost, manage prompt, a\" (Platform explicitly runs evals for LLM apps and agents)"
+      },
+      {
+        "id": "2101454284927959080",
+        "note": "@langchain: \"We tested Jev against LLM judges on accuracy, repeatability, latency, and cost to see whet\" (Directly about judge methods for agent evals)"
+      },
+      {
+        "id": "2082193490956476521",
+        "note": "@argona0x: \"whoever leaked this has bigger balls than sense two researchers replaced $7,500 of human g\" (Eval engineering for agents and LLM judges)"
+      },
+      {
+        "id": "2107138967644541129",
+        "note": "@skull8888888888: \"Introducing flow-1, our new model trained with RL to find errors in agent traces. It match\" (Model for finding errors in agent traces)"
+      },
+      {
+        "id": "2021403222502670765",
+        "note": "@primeintellect: \"Introducing Lab: A full-stack platform for training your own agentic models Build, evaluat\" (Platform builds, evaluates, trains agentic models)"
+      },
+      {
+        "id": "2123114516498252054",
+        "note": "@promptarmor: \"Today we’re releasing FrontierBreach, a new standard for attack success rate on agentic wo\" (Benchmark for security risks in agentic workflows)"
+      }
+    ]
+  },
+  {
+    "query": "prompt caching",
+    "class": "en-topic",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2055069548672631218",
+        "note": "@claudedevs: \"Useful tip to cut time-to-first-token on longer prompts in the API: pre-warm the prompt ca\" (Pre-warming prompt cache to cut time-to-first-token)"
+      },
+      {
+        "id": "2060432688281251998",
+        "note": "@claudedevs: \"With Opus 4.8, you can add system instructions mid-conversation without breaking the promp\" (Prompt cache hits lower cost and latency)"
+      },
+      {
+        "id": "2076813306128404833",
+        "note": "@0xcodila: \"Anthropic and Andrew Ng built an agent that uses 90% fewer tokens from scratch: they dropp\" (Static prompt caching and cache invalidation explained)"
+      },
+      {
+        "id": "2028006725538967614",
+        "note": "@agenticgirl: \"🚨BREAKING: The open-source project that's saving enterprises millions in GPU costs. LMCac\" (LMCache persistent KV cache cuts GPU cost)"
+      },
+      {
+        "id": "2116229954551812364",
+        "note": "@vercel_dev: \"fx v0.0.16 This version has better prompt caching and smaller downloads &amp; binaries. • \" (Better prompt caching with fewer uncached input tokens)"
+      },
+      {
+        "id": "2039326869510578506",
+        "note": "@jtdavies: \"MLX + TurboQuant = Local Super Power Take a local (private) document(s) or codebase, pre-f\" (Pre-filling KV cache for instant document queries)"
+      }
+    ]
+  },
+  {
+    "query": "sandbox for running agent code",
+    "class": "en-topic",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2071973177480097972",
+        "note": "@tan_stack: \"TanStack AI runs coding agents in a sandbox now 📦 Agents: Grok build, Claude Code, Codex,\" (Coding agents run in configurable sandboxes.)"
+      },
+      {
+        "id": "2077946794055750080",
+        "note": "@oliviscusai: \"you can now run coding agents in isolated vms without the sandbox overhead it's called age\" (Isolated VMs for coding agents, sandbox alternative.)"
+      },
+      {
+        "id": "1941220659323076851",
+        "note": "@jamesmurdza: \"I combined all AI sandbox providers—@e2b, @daytonaio and @codesandbox—into one library. Yo\" (Unified library for AI sandbox providers.)"
+      },
+      {
+        "id": "1970543548257673540",
+        "note": "@ctatedev: \"New ▲ Template available: vercel-labs/coding-agent-template Run coding agents in the AI cl\" (Vercel Sandbox template for coding agents.)"
+      },
+      {
+        "id": "2044466699785920937",
+        "note": "@openaidevs: \"Build long-running agents with more control over agent execution. New capabilities in the \" (Agents SDK controlled sandboxes with providers.)"
+      },
+      {
+        "id": "2098130570048045453",
+        "note": "@openaidevs: \"Go from idea to a working agent faster with the Agents API. Build and run cloud agents wit\" (Cloud agents with bring-your-own sandbox.)"
+      },
+      {
+        "id": "2014003591439069445",
+        "note": "@vimota: \"Today @coplane is releasing Localsandbox: a lightweight library to give your agents a sand\" (Local sandbox for safe agent code execution.)"
+      },
+      {
+        "id": "2029098066591277454",
+        "note": "@alifcoder: \"🚨 BREAKING: Alibaba just gave the AI agent community a powerful, real-world sandbox tool \" (OpenSandbox isolated environment for agent code.)"
+      }
+    ]
+  },
+  {
+    "query": "browser automation agent",
+    "class": "en-topic",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2041900381350117648",
+        "note": "@kunchenguid: \"alright agent nerds, if you care about your tokens and usage limits, pay attention to the \" (Benchmarks browser tools for agents; browser automation.)"
+      },
+      {
+        "id": "2070452451619307524",
+        "note": "@hasantoxr: \"This turns Claude, Cursor, and Codex into real browser operators. It's called BrowserAct. \" (BrowserAct turns agents into browser operators.)"
+      },
+      {
+        "id": "1878124718600921529",
+        "note": "@langchain: \"🤖 Browser Use: Web AI A powerful open-source library that lets AI agents naturally intera\" (Browser Use library for AI agents.)"
+      },
+      {
+        "id": "1927193301502865663",
+        "note": "@unwind_ai_: \"5 Autonomous Web AI Agents that can literally work 24/7 for you: 1. Record your browser wo\" (Browser workflow automation agents.)"
+      },
+      {
+        "id": "2040889016883745087",
+        "note": "@suryanshti777: \"🚨 Breaking: Alibaba just killed the browser automation stack. **page-agent.js** — a GUI a\" (page-agent.js in-page GUI browser agent.)"
+      },
+      {
+        "id": "2094850640253972706",
+        "note": "@ctatedev: \"Introducing WebMCP + agent-browser The web is becoming agent-native 𝚊𝚐𝚎𝚗𝚝-𝚋𝚛𝚘𝚠𝚜\ud835\" (agent-browser with browser automation fallback.)"
+      },
+      {
+        "id": "2001644218268495975",
+        "note": "@sumanth_077: \"Build production-ready browser-based AI agents! Notte is an all-in-one platform for buildi\" (Notte platform for production browser agents.)"
+      },
+      {
+        "id": "2035777330015256990",
+        "note": "@cyrilxbt: \"Chrome just shipped something that changes everything for AI agents. Agents can now use a \" (Chrome session for AI browser agents.)"
+      }
+    ]
+  },
+  {
+    "query": "AI code review",
+    "class": "en-topic",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1905262870377435243",
+        "note": "@prajwaltomar_: \"Cursor helps you write code 10x faster. But here’s the problem: Fast code = fast bugs. And\" (Thread on AI-powered code reviews for PRs.)"
+      },
+      {
+        "id": "2006671601178153444",
+        "note": "@cloudxdev: \"The Claude Code plugin that gives you 7 AI agents (code reviewer, debugger, security audit\" (Claude Code plugin with code reviewer agent.)"
+      },
+      {
+        "id": "2087955662987034734",
+        "note": "@colinhacks: \"Pullfrog is now completely free for unlimited personal and open-source usage 🐸 It's a bat\" (Pullfrog GitHub bot for AI code review.)"
+      }
+    ]
+  },
+  {
+    "query": "knowledge graph RAG",
+    "class": "en-topic",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2020138647333532115",
+        "note": "@sumanth_077: \"Graph-based RAG with dual-level retrieval! LightRAG is an open-source RAG framework that b\" (LightRAG graph-based RAG dual-level retrieval explained)"
+      },
+      {
+        "id": "2070069290515177504",
+        "note": "@hasantoxr: \"Now turn messy documents into structured knowledge with one command. It's called Hyper-Ext\" (Turns docs into knowledge graphs for RAG systems)"
+      },
+      {
+        "id": "1985278307966050792",
+        "note": "@dailydoseofds_: \"A graph-powered all-in-one RAG system! RAG-Anything is a graph-driven, all-in-one multimod\" (Graph-powered RAG-Anything built on LightRAG)"
+      },
+      {
+        "id": "2122779387888103867",
+        "note": "@msftresearch: \"GraphRAG Zero solves a fundamental challenge that has limited AI agents' ability to reach \" (GraphRAG Zero graph-based retrieval system)"
+      },
+      {
+        "id": "1970850770120839249",
+        "note": "@akshay_pachaar: \"A graph-powered all-in-one RAG system! RAG-Anything is a graph-driven, all-in-one multimod\" (Graph-powered RAG-Anything built on LightRAG)"
+      },
+      {
+        "id": "1956604363033678064",
+        "note": "@_avichawla: \"A graph-powered all-in-one RAG system! RAG-Anything is a graph-driven, all-in-one multimod\" (Graph-powered RAG-Anything built on LightRAG)"
+      },
+      {
+        "id": "2070986480135151861",
+        "note": "@tom_doerr: \"Modular GraphRAG implementation in Rust with WebGPU acceleration support. https://t.co/spR\" (Modular GraphRAG implementation in Rust)"
+      },
+      {
+        "id": "2084018136437985417",
+        "note": "@n01ennn: \"Microsoft ran its graph system against vector RAG on 8k, 120k, and a full million token co\" (LazyGraphRAG graph system beats vector RAG)"
+      }
+    ]
+  },
+  {
+    "query": "small models running on device",
+    "class": "en-topic",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2070148140368318884",
+        "note": "@liquidai: \"Introducing LFM2.5-230M: our smallest model yet, built to run fast anywhere (CPUs, NPUs, a\" (Tiny 230M model runs on phones and edge devices)"
+      },
+      {
+        "id": "2046562542202536367",
+        "note": "@gkisokay: \"The Local LLM cheat sheet for your 16GB RAM device I pulled together a lineup of small mod\" (Small local models for 16GB laptop devices)"
+      },
+      {
+        "id": "1973784183492485277",
+        "note": "@xenovacom: \"IBM just released Granite 4.0, their latest series of small language models! These models \" (Small Granite model runs locally in browser)"
+      },
+      {
+        "id": "1879074895113621907",
+        "note": "@openbmb: \"💥 Introducing MiniCPM-o 2.6: An 8B size, GPT-4o level Omni Model runs on device ✨ Highlig\" (8B omni model runs on-device iPad)"
+      },
+      {
+        "id": "2097737959273591226",
+        "note": "@itspaulai: \"Ok this small local model is sooo good MiniCPM5-2B has only 2B parameters (!!) and can run\" (2B model runs offline on phone/laptop)"
+      },
+      {
+        "id": "1971198690707616157",
+        "note": "@liquidai: \"Introducing Liquid Nanos ⚛️ — a new family of extremely tiny task-specific models that del\" (Tiny 350M-2.6B models run on phones/embedded)"
+      },
+      {
+        "id": "2001372120241393718",
+        "note": "@technmak: \"Your phone can now run an LLM. Offline. Private. ~40 tokens/sec. Performance numbers 👇 • \" (Phone runs small LLMs fully offline)"
+      },
+      {
+        "id": "2084640701669613906",
+        "note": "@liquidai: \"Today we release LFM2.5-2.6B, an agentic model that runs entirely on-device. It plans, cal\" (2.6B agentic model runs entirely on-device)"
+      }
+    ]
+  },
+  {
+    "query": "realtime voice agents",
+    "class": "en-topic",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2071620375621009416",
+        "note": "@vercel: \"Voice agents, now on Vercel. Realtime, speech and transcription are now live on AI Gateway\" (Realtime voice agents on Vercel AI SDK.)"
+      },
+      {
+        "id": "2110795428027412679",
+        "note": "@livekit: \"Voice agents get built three ways: cascaded (STT, LLM, TTS), turn-based speech-to-speech, \" (Speech-to-speech and full-duplex voice agents on LiveKit.)"
+      },
+      {
+        "id": "1970917477812187338",
+        "note": "@milksandmatcha: \"Build a real-time AI Voice Agent that can actually sell. In less than 30 minutes, you'll l\" (Tutorial for building realtime voice sales agent.)"
+      },
+      {
+        "id": "1880306077738365211",
+        "note": "@openaidevs: \"We’ve put together a reference implementation for building and orchestrating agentic patte\" (Voice app built with Realtime API.)"
+      },
+      {
+        "id": "2114781567096660209",
+        "note": "@elevenlabsdevs: \"Introducing the Realtime Skill Teach your coding assistant to build an agent using Eleven \" (Eleven Realtime speech-to-speech agent building skill.)"
+      },
+      {
+        "id": "1944857156261380369",
+        "note": "@tom_doerr: \"build real-time voice and vision AI agents https://t.co/Pji8LykVh0\" (Build real-time voice and vision agents.)"
+      },
+      {
+        "id": "1927014156152058075",
+        "note": "@noahmacca: \"I've been building voice agents for the last 6mo and I think the chat-supervisor pattern i\" (Voice agent pattern using realtime audio models.)"
+      },
+      {
+        "id": "1910472693016891446",
+        "note": "@kwindla: \"We wrote down everything we've learned building voice AI agents over the past two years. C\" (Comprehensive guide to building voice AI agents.)"
+      }
+    ]
+  },
+  {
+    "query": "letting an AI click around my web browser and fill in forms for me",
+    "class": "paraphrase",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1878124718600921529",
+        "note": "@langchain: \"🤖 Browser Use: Web AI A powerful open-source library that lets AI agents naturally intera\" (Direct browser-use agent for web tasks and form filling.)"
+      },
+      {
+        "id": "2040889016883745087",
+        "note": "@suryanshti777: \"🚨 Breaking: Alibaba just killed the browser automation stack. **page-agent.js** — a GUI a\" (In-page GUI agent clicks and fills forms.)"
+      },
+      {
+        "id": "1935542478020497554",
+        "note": "@aibreakfast: \"This is basically OpenAI's Operator, but free. https://t.co/qks1kdg7Uf by Browserbase. Des\" (Browser agent clicks around web to complete tasks.)"
+      },
+      {
+        "id": "1912331886724280551",
+        "note": "@saboo_shubham_: \"Web Action AI Agent that doesn’t just scrape but finds the data you need. Firecrawl launch\" (AI agent navigates sites, clicks buttons, fills forms.)"
+      },
+      {
+        "id": "1964206086317346854",
+        "note": "@eyeingai: \"Omfg… While everyone was building agents on browsers Someone made the browser the agent. –\" (Browser agent reads, clicks, fills, and builds.)"
+      },
+      {
+        "id": "1874920293833363870",
+        "note": "@addyosmani: \"Browser Use: a new tool to connect AI agents to browsers 🕵️🌐 Automated browsing, scrapin\" (Browser Use demo for automated browsing and interaction.)"
+      },
+      {
+        "id": "1875674732236042757",
+        "note": "@_akhaliq: \"browser-use agents are now part of ai-gradio in a few lines of code you can launch agents \" (Browser-use agents interact with web browsers.)"
+      },
+      {
+        "id": "2028628958691078241",
+        "note": "@rohanpaul_ai: \"New research from Microsoft + Georgia Tech introduces ActionEngine, a simple memory map al\" (AI web agent navigates and clicks websites programmatically.)"
+      }
+    ]
+  },
+  {
+    "query": "making the assistant remember things between separate chats",
+    "class": "paraphrase",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2102311535930753140",
+        "note": "@jyotirmay_jk: \"@rileybrown https://t.co/0ACWWTfad3 Built a MCP which can work with ChatGPT/Claude and con\" (MCP gives ChatGPT/Claude user memory and context)"
+      },
+      {
+        "id": "2031281302461382988",
+        "note": "@ihtesham2005: \"🚨BREAKING: NousResearch just dropped a fully open-source AI agent that lives on your serv\" (Hermes agent persistent memory across sessions)"
+      },
+      {
+        "id": "1966544319516402105",
+        "note": "@driaforall: \"LLMs are stateless. We built Dria Mem Agent to change that: Making memory a first-class fe\" (Dria Mem Agent persistent memory across LLM apps)"
+      },
+      {
+        "id": "2035486175599693889",
+        "note": "@fancylancer3991: \"The self-improving memory of Hermes agent from @NousResearch is a pretty neat thing. So I \" (Visualizes Hermes self-improving memory saves)"
+      },
+      {
+        "id": "2084089693365325995",
+        "note": "@tom_doerr: \"Give your AI assistant a persistent memory to capture, search, and reuse project knowledge\" (Persistent memory for assistant across agents/repos)"
+      },
+      {
+        "id": "1995817724661170500",
+        "note": "@femke_plantinga: \"The hardest part of building AI agents isn't teaching them to remember. It's teaching them\" (Breakdown of agent memory, stateless LLMs)"
+      },
+      {
+        "id": "1992955437721993652",
+        "note": "@sumanth_077: \"Open-source SQL-native memory engine for AI agents! Memori is a memory layer that gives an\" (Memori SQL memory layer for persistent agent memory)"
+      },
+      {
+        "id": "2118007089218126224",
+        "note": "@jamesoncamp: \"I switch between Claude, Codex and Grokbot about 10 times a day. I used to have to re-expl\" (Shared memory vault across AI tools)"
+      }
+    ]
+  },
+  {
+    "query": "running a language model on my phone without internet",
+    "class": "paraphrase",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1927453363425210810",
+        "note": "@itspaulai: \"Finally! Google now has an official open-source app for running an AI model locally on a p\" (Official Google app runs Gemma offline on phone.)"
+      },
+      {
+        "id": "2097861839287927139",
+        "note": "@samuelzengml: \"A 35B language model running on an iPhone using only 1–2.5 GB of peak memory. No cloud. No\" (35B LLM runs fully on iPhone, no cloud.)"
+      },
+      {
+        "id": "2001372120241393718",
+        "note": "@technmak: \"Your phone can now run an LLM. Offline. Private. ~40 tokens/sec. Performance numbers 👇 • \" (Phone runs LLM offline at 40 tokens/sec.)"
+      },
+      {
+        "id": "1889313928951353737",
+        "note": "@allen_ai: \"We took our most efficient model and made an open-source iOS app📱but why? As phones get f\" (Open-source iOS app runs private LLMs on-device.)"
+      },
+      {
+        "id": "1878825129146241168",
+        "note": "@jsngr: \"today, on this full moon, we're launching @fullmoonapp on the App Store 🌕 it's the simple\" (Fullmoon app runs local LLMs on iPhone.)"
+      },
+      {
+        "id": "1970807025581150276",
+        "note": "@szymonrybczak: \"Tools from @aisdk +  on-device LLM = 🤯 Access anything on your device with built-in LLM \" (Apple on-device LLM accessed via react-native-ai.)"
+      },
+      {
+        "id": "1968317785177739644",
+        "note": "@grabbou: \"Run any model locally with React Native AI and AI SDK ⚡️ https://t.co/7EUYkKCwMt\" (MLC runs models locally on iOS/Android.)"
+      },
+      {
+        "id": "2084640701669613906",
+        "note": "@liquidai: \"Today we release LFM2.5-2.6B, an agentic model that runs entirely on-device. It plans, cal\" (LFM2.5-2.6B runs entirely on-device on phones.)"
+      }
+    ]
+  },
+  {
+    "query": "turning a PDF into clean text an LLM can read",
+    "class": "paraphrase",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1942929389718831219",
+        "note": "@akshay_pachaar: \"Turn messy PDFs into clean LLM-ready data! Dolphin revolutionizes document image parsing w\" (Dolphin PDF-to-LLM-ready parsing tool)"
+      },
+      {
+        "id": "1940057084021940543",
+        "note": "@rohanpaul_ai: \"PDF parsing is still painful because LLMs reorder text in complex layouts, break tables ac\" (OCRFlux converts PDFs to clean Markdown for LLMs)"
+      },
+      {
+        "id": "1981029159267659821",
+        "note": "@allen_ai: \"We’re updating olmOCR, our model for turning PDFs &amp; scans into clean text with support\" (olmOCR turns PDFs/scans into clean text)"
+      },
+      {
+        "id": "1970481805288436178",
+        "note": "@sumanth_077: \"Turn PDF files into clean, LLM-ready data! ByteDance released Dolphin, a document parsing \" (Dolphin PDF parsing to Markdown/JSON)"
+      },
+      {
+        "id": "1862483998456562026",
+        "note": "@akshay_pachaar: \"Effortless Document Parsing with Docling! Docling is an open-source Python package that tr\" (Docling converts PDFs to LLM-ready Markdown)"
+      },
+      {
+        "id": "1980987955096477899",
+        "note": "@ginacostag_: \"Goodbye frustrating PDF tools. This AI turns PDF chaos into clean data. Extracts text, tab\" (AI extracts PDF text/tables to Markdown/JSON)"
+      },
+      {
+        "id": "1894415487569969211",
+        "note": "@allen_ai: \"Introducing olmOCR, our open-source tool to extract clean plain text from PDFs! Built for \" (olmOCR extracts clean plain text from PDFs)"
+      },
+      {
+        "id": "1991531971680550992",
+        "note": "@andimarafioti: \"Just dropped: 🎉 NVIDIA Nemotron-Parse v1.1 Next-gen OCR for parsing PDFs &amp; PPTs into \" (Nemotron-Parse parses PDFs into structured output)"
+      }
+    ]
+  },
+  {
+    "query": "an agent that keeps going in a loop until the tests pass",
+    "class": "paraphrase",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2085469054425514309",
+        "note": "@hugorcd: \"Good agent loop to try: $ npx evlog map Gives your app an observability score (0-100). Let\" (Agent repeats fixes until score hits 100)"
+      },
+      {
+        "id": "2008260388698419250",
+        "note": "@ctatedev: \"Introducing a new experiment: RalphLoopAgent &gt; Continuous Autonomy for the @aisdk Build\" (RalphLoopAgent continuous autonomy for long tasks)"
+      },
+      {
+        "id": "2019164903827992810",
+        "note": "@llmjunky: \"Introducing Simple Autonomous Swarm Loops for AI Coding Agents I'm excited to release a ne\" (Autonomous swarm loops inspired by Ralph)"
+      },
+      {
+        "id": "2011353789119553842",
+        "note": "@intheworldofai: \"Ralph Loop TUI IS INCREDIBLE! Makes Claude Code 100x More Powerful and Autonomous!: https:\" (Ralph Loop TUI for autonomous Claude Code)"
+      },
+      {
+        "id": "2009064582896349629",
+        "note": "@candymachineatr: \"HOLY SHIT! I just found the most magical Claude Code combo... bmad method & ralph wiggum p\" (Ralph looped until tests passed)"
+      },
+      {
+        "id": "2008548371712135632",
+        "note": "@ryancarson: \"https://t.co/b8RRfADhx5\" (Ralph guide for shipping code)"
+      }
+    ]
+  },
+  {
+    "query": "paying less by reusing the same prompt prefix across requests",
+    "class": "paraphrase",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2102853511637774551",
+        "note": "@ericzakariasson: \"here's a prompt to improve your agent harness based on what we've learned at cursor. enjoy\" (context caching and prefix resend cost in agent harness)"
+      },
+      {
+        "id": "2055069548672631218",
+        "note": "@claudedevs: \"Useful tip to cut time-to-first-token on longer prompts in the API: pre-warm the prompt ca\" (pre-warming prompt cache for longer prompts)"
+      },
+      {
+        "id": "2060432688281251998",
+        "note": "@claudedevs: \"With Opus 4.8, you can add system instructions mid-conversation without breaking the promp\" (preserving prompt cache lowers cost and latency)"
+      },
+      {
+        "id": "2076813306128404833",
+        "note": "@0xcodila: \"Anthropic and Andrew Ng built an agent that uses 90% fewer tokens from scratch: they dropp\" (static prefix caching and cache invalidation costs)"
+      },
+      {
+        "id": "2028006725538967614",
+        "note": "@agenticgirl: \"🚨BREAKING: The open-source project that's saving enterprises millions in GPU costs. LMCac\" (persistent shareable KV cache avoids recomputing context)"
+      },
+      {
+        "id": "2116229954551812364",
+        "note": "@vercel_dev: \"fx v0.0.16 This version has better prompt caching and smaller downloads &amp; binaries. • \" (better prompt caching, fewer uncached tokens)"
+      },
+      {
+        "id": "2039326869510578506",
+        "note": "@jtdavies: \"MLX + TurboQuant = Local Super Power Take a local (private) document(s) or codebase, pre-f\" (prefills KV cache with docs/system prompt for repeated queries)"
+      }
+    ]
   }
 ]

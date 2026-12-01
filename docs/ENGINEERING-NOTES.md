@@ -361,3 +361,21 @@ send only `rewrites` get the raw-query rerank.
 
 Without any rewrites the same set scores hu-topic 0.3 and paraphrase 0.25: the LLM expansion is worth
 having.
+
+**Eval grown to 92 queries (1 Dec 2026).** `scripts/eval-label.mjs` labels drafts from
+`scripts/eval-drafts.json`. For each one it pools the pipeline's top 40 (production mode) with archive
+posts that contain the draft's `terms`, and has an LLM judge (deepseek-v4.1-flash, text only) grade
+each post 0/1/2 against the draft's `intent`. Grade-2 posts become the labels (at most 8, spot-checked
+by hand; about 1M judge tokens for 60 drafts). Handle drafts use `relevant_author`.
+New classes: recommend 12, visual 12 (text-only labels, re-labeled after media enrichment),
+entity-mention 3, hu-en-pair 8 pairs, plus 7 en-topic, 6 paraphrase and 4 handle queries. Part of each
+pool comes from current search, so the new classes score optimistically: they're a reference for
+measuring change, not an absolute grade.
+
+| class | n | recall@10 | MRR@10 |
+|---|---|---|---|
+| recommend | 12 | 0.57 | 0.64 |
+| visual | 12 | 0.55 | 0.76 |
+| hu-en-pair | 16 | 0.56 (top-10 overlap HU↔EN 0.61; dashboard and agent-evals only 0.3) | 0.70 |
+| entity-mention | 3 | 0.67 | 0.67 |
+| overall | 92 | 0.64 | 0.71 |

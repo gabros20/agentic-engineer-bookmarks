@@ -124,5 +124,383 @@
       "LLM coding agent swarm coordination multi-agent framework",
       "multi-agent LLM coding agents swarm orchestration GitHub Copilot agents"
     ]
+  },
+  "dashboard design": {
+    "translation": null,
+    "rewrites": [
+      "UI dashboard design for AI/LLM analytics",
+      "agent monitoring dashboard UI patterns"
+    ]
+  },
+  "best speech to text model": {
+    "translation": null,
+    "rewrites": [
+      "best speech recognition model benchmarks WER model comparison",
+      "state-of-the-art ASR for real-time dictation model"
+    ]
+  },
+  "best local model to run on a Mac": {
+    "translation": null,
+    "rewrites": [
+      "best on-device LLM local Mac model comparison llama mistral gemma",
+      "offline LLM for Mac Apple Silicon best model quantized"
+    ]
+  },
+  "which reranker should I use for RAG": {
+    "translation": null,
+    "rewrites": [
+      "RAG reranker selection guidance for LLM retrieval",
+      "best cross-encoder vs bi-encoder reranker for retrieval augmented generation"
+    ]
+  },
+  "best vision language model for OCR": {
+    "translation": null,
+    "rewrites": [
+      "vision-language model OCR benchmark best model accuracy",
+      "OCR with vision-language models LLM agent fine-tuned model"
+    ]
+  },
+  "best harness for running coding agents on local models": {
+    "translation": null,
+    "rewrites": [
+      "best framework harness for coding agents with local LLMs",
+      "coding agent runner tools for self-hosted models comparison"
+    ]
+  },
+  "best open source embedding model": {
+    "translation": null,
+    "rewrites": [
+      "best open-source sentence embedding model benchmark",
+      "open source multilingual embedding model for RAG"
+    ]
+  },
+  "best tool to scrape websites for LLMs": {
+    "translation": null,
+    "rewrites": [
+      "best website scraping tool for building LLM training datasets",
+      "LLM web scraping tool for extracting clean text and metadata"
+    ]
+  },
+  "best open source text to speech model": {
+    "translation": null,
+    "rewrites": [
+      "best open-source TTS model benchmark voice synthesis",
+      "open source neural text-to-speech model Coqui TTS Piper comparison"
+    ]
+  },
+  "best framework for building AI agents": {
+    "translation": null,
+    "rewrites": [
+      "AI agent framework comparison LLM orchestration toolkits LangChain LlamaIndex",
+      "open-source AI agent framework for production deployment evaluation"
+    ]
+  },
+  "most useful MCP servers for coding": {
+    "translation": null,
+    "rewrites": [
+      "best MCP servers for software development coding tools LLM agents",
+      "MCP server recommendations for developer workflows IDE integrations"
+    ]
+  },
+  "cheapest LLM API for running agents": {
+    "translation": null,
+    "rewrites": [
+      "lowest-cost LLM API pricing for AI agent workloads",
+      "budget LLM API cost comparison for agentic workflows"
+    ]
+  },
+  "best design system for AI generated UI": {
+    "translation": null,
+    "rewrites": [
+      "best UI design system for LLM/AI-generated interfaces component library tokens theming accessibility",
+      "AI UI generation design system Figma components guidelines layout patterns"
+    ]
+  },
+  "what does levelsio build": {
+    "translation": null,
+    "rewrites": [
+      "Levelsio build what products AI agents LLM tooling",
+      "Levelsio company projects open-source tools coding agents"
+    ]
+  },
+  "minimal dark UI design": {
+    "translation": null,
+    "rewrites": [
+      "minimal dark UI design patterns dark mode theming",
+      "minimalist dark theme design for UI components accessibility"
+    ]
+  },
+  "landing page design inspiration": {
+    "translation": null,
+    "rewrites": [
+      "AI landing page design inspiration examples responsive UI",
+      "landing page UX design patterns for AI product sites"
+    ]
+  },
+  "design tokens and color system": {
+    "translation": null,
+    "rewrites": [
+      "design tokens color system theming tokens for UI",
+      "color palette system tokens typography accessibility contrast"
+    ]
+  },
+  "typography for interfaces": {
+    "translation": null,
+    "rewrites": [
+      "UI typography best practices for digital products",
+      "interface typography systems spacing scale hierarchy"
+    ]
+  },
+  "smooth UI animation": {
+    "translation": null,
+    "rewrites": [
+      "smooth UI micro-interactions transitions easing motion design",
+      "best practices for fluid UI animations with React CSS transitions"
+    ]
+  },
+  "3D hero section for a website": {
+    "translation": null,
+    "rewrites": [
+      "3D hero section web design LLM agent",
+      "3D animated hero section HTML CSS WebGL"
+    ]
+  },
+  "shadcn ui components": {
+    "translation": null,
+    "rewrites": [
+      "shadcn UI component library tailwind nextjs",
+      "shadcn/ui React component examples pagination modal dialog"
+    ]
+  },
+  "icon set for apps": {
+    "translation": null,
+    "rewrites": [
+      "mobile app icon set design resources",
+      "best icon packs for iOS and Android apps"
+    ]
+  },
+  "liquid glass glassmorphism effect": {
+    "translation": null,
+    "rewrites": [
+      "liquid glass glassmorphism UI effect",
+      "liquid glassmorphism gradient blur frosted glass"
+    ]
+  },
+  "chart and data visualization design": {
+    "translation": null,
+    "rewrites": [
+      "data visualization design principles chart typography color encoding",
+      "best practices dashboard UI charts layout data storytelling"
+    ]
+  },
+  "mobile app UI design": {
+    "translation": null,
+    "rewrites": [
+      "mobile app interface design UX UI patterns",
+      "mobile UI design system components"
+    ]
+  },
+  "legjobb helyi modell Macen": {
+    "translation": "best local model on Mac",
+    "rewrites": [
+      "Mac local LLM best models recommendations",
+      "best on-device LLM models for Mac M-series"
+    ]
+  },
+  "best local model on a Mac": {
+    "translation": null,
+    "rewrites": [
+      "best local LLM running on macOS",
+      "top offline LLM for Mac hardware acceleration"
+    ]
+  },
+  "beszédfelismerő modell": {
+    "translation": "speech recognition model",
+    "rewrites": [
+      "automatic speech recognition ASR model deep learning",
+      "end-to-end speech-to-text model Wav2Vec2 Whisper fine-tuning"
+    ]
+  },
+  "speech recognition model": {
+    "translation": null,
+    "rewrites": [
+      "ASR model speech recognition transformer wav2vec WavLM Whisper",
+      "speech recognition acoustic model keyword spotting CTC"
+    ]
+  },
+  "vektor adatbázis RAG-hoz": {
+    "translation": "vector database for RAG",
+    "rewrites": [
+      "vector database for retrieval augmented generation RAG",
+      "best vector databases for RAG indexing embeddings"
+    ]
+  },
+  "vector database for RAG": {
+    "translation": null,
+    "rewrites": [
+      "vector database options for RAG architectures",
+      "best vector DBs for LLM retrieval augmented generation"
+    ]
+  },
+  "memória kódoló ágenseknek": {
+    "translation": "memory for coding agents",
+    "rewrites": [
+      "LLM agent memory for coding workflows",
+      "coding agent memory mechanisms"
+    ]
+  },
+  "memory for coding agents": {
+    "translation": null,
+    "rewrites": [
+      "coding agents memory system retrieval context long-term memory",
+      "LLM coding agent working memory external memory vector store"
+    ]
+  },
+  "dashboard dizájn": {
+    "translation": "dashboard design",
+    "rewrites": [
+      "AI dashboard UI design best practices",
+      "LLM agent monitoring dashboard design patterns"
+    ]
+  },
+  "dashboard UI design": {
+    "translation": null,
+    "rewrites": [
+      "AI agent dashboard UI design LLM app interface patterns",
+      "LLM coding tool dashboard UI design layout components"
+    ]
+  },
+  "weboldalak adatainak kinyerése LLM-hez": {
+    "translation": "Extracting web page data for an LLM",
+    "rewrites": [
+      "web scraping to feed LLM training data",
+      "web content extraction pipelines for LLM ingestion"
+    ]
+  },
+  "web scraping for LLMs": {
+    "translation": null,
+    "rewrites": [
+      "LLM web scraping pipelines training data extraction browser automation",
+      "web scraping for LLM RAG knowledge base document ingestion"
+    ]
+  },
+  "saját MCP szerver építése": {
+    "translation": "building your own MCP server",
+    "rewrites": [
+      "MCP server development guide custom MCP server",
+      "how to build an MCP server with tools resources clients"
+    ]
+  },
+  "build your own MCP server": {
+    "translation": null,
+    "rewrites": [
+      "create custom MCP server implementation guide",
+      "MCP server tutorial for building agent tool server"
+    ]
+  },
+  "AI ágensek kiértékelése": {
+    "translation": "AI agents evaluation",
+    "rewrites": [
+      "LLM agent evaluation benchmarks",
+      "AI agent performance metrics and testing"
+    ]
+  },
+  "evaluating AI agents": {
+    "translation": null,
+    "rewrites": [
+      "AI agent evaluation metrics benchmarks reliability",
+      "LLM agent performance evaluation tool benchmarks"
+    ]
+  },
+  "prompt caching": {
+    "translation": null,
+    "rewrites": [
+      "LLM prompt caching techniques KV cache prompt prefix caching",
+      "prompt caching for LLMs inference speed cost reduction"
+    ]
+  },
+  "sandbox for running agent code": {
+    "translation": null,
+    "rewrites": [
+      "agent code sandbox environment for LLM tools and workflows",
+      "playground for testing AI agent code execution safely"
+    ]
+  },
+  "browser automation agent": {
+    "translation": null,
+    "rewrites": [
+      "AI browser automation agents LLM web navigation tool use",
+      "LLM-driven browser agent frameworks Playwright Selenium agentic workflows"
+    ]
+  },
+  "AI code review": {
+    "translation": null,
+    "rewrites": [
+      "AI-assisted code review LLMs pull request feedback",
+      "LLM code review agent static analysis findings"
+    ]
+  },
+  "knowledge graph RAG": {
+    "translation": null,
+    "rewrites": [
+      "knowledge graph assisted RAG retrieval augmented generation LLM",
+      "KG-grounded RAG entity linking graph retrieval"
+    ]
+  },
+  "small models running on device": {
+    "translation": null,
+    "rewrites": [
+      "on-device small language models edge inference quantization",
+      "tiny LLMs running locally on mobile device deployment"
+    ]
+  },
+  "realtime voice agents": {
+    "translation": null,
+    "rewrites": [
+      "real-time voice AI agents speech-to-text text-to-speech conversational agents",
+      "low-latency realtime voice agent framework LLM streaming"
+    ]
+  },
+  "letting an AI click around my web browser and fill in forms for me": {
+    "translation": null,
+    "rewrites": [
+      "browser automation AI agent fill web forms click through pages",
+      "LLM agent web browsing form filling automation RPA"
+    ]
+  },
+  "making the assistant remember things between separate chats": {
+    "translation": null,
+    "rewrites": [
+      "persistent memory for LLM assistant across chat sessions",
+      "LLM long-term memory mechanisms between conversations"
+    ]
+  },
+  "running a language model on my phone without internet": {
+    "translation": null,
+    "rewrites": [
+      "offline on-device LLM running without internet",
+      "best local mobile LLM apps offline"
+    ]
+  },
+  "turning a PDF into clean text an LLM can read": {
+    "translation": null,
+    "rewrites": [
+      "PDF to text extraction pipeline clean OCR for LLM input",
+      "best tools workflow PDF parsing OCR layout-aware text for LLM"
+    ]
+  },
+  "an agent that keeps going in a loop until the tests pass": {
+    "translation": null,
+    "rewrites": [
+      "AI agent loop until unit tests pass self-correct",
+      "LLM coding agent iterative retry on failing tests until green"
+    ]
+  },
+  "paying less by reusing the same prompt prefix across requests": {
+    "translation": null,
+    "rewrites": [
+      "LLM cost optimization reuse prompt prefix across requests",
+      "prompt caching techniques reuse system prefix to reduce token costs"
+    ]
   }
 }
