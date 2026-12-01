@@ -275,7 +275,7 @@ What the autopilot adds on top of `npm run sync`:
 - **Safe publishing.** The archive is backed up before the pull and restored if it would shrink (nothing is published). Data is published whenever it differs from what was **last published**, so a failed upload is retried. The publish is versioned: files go to `v/<hash>/…` and `manifest.json` is switched last, so the site never serves a half-uploaded mix; the run then confirms the live Worker serves the new version.
 - **History.** `~/.local/state/xbookmarks-sync/`: `runs.jsonl`, `last-run.json`, `status.html`, and `logs/` (one log per run, last 30, plus launchd's output). Not `~/Library/Logs`: Mac cleaners (CleanMyMac, `mo clean`) empty that folder. Config and state live in `~/.config/xbookmarks-sync/`.
 - **Visible from the site.** Every successful run writes a heartbeat (`sync-status.json` in R2); the app's menu shows "Synced 2 hours ago" and, after 3 days without a sync, an amber dot and a warning — so a stopped agent shows up even when it can't notify.
-- **If it stops entirely:** macOS lists the agent as **"node"** under System Settings → General → Login Items & Extensions → *Allow in the Background*. Switched off there, it never loads; `status`/`doctor` say so. Turn it back on, then `npm run autosync -- install`.
+- **If it stops entirely:** macOS lists the agent as **"X Bookmarks Sync"** under System Settings → General → Login Items & Extensions → *Allow in the Background* (launchd starts a small launcher inside `~/Applications/X Bookmarks Sync.app`, which hands over to node). Switched off there, it never loads at login; `status`/`doctor` say so. Turn it back on, then `npm run autosync -- install`.
 
 #### Running it on a headless Mac mini
 

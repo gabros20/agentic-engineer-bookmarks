@@ -21,7 +21,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const LABEL = "com.xbookmarks.sync";
+// The launchd label. "com.xbookmarks.sync" ran `node` directly, so macOS listed it as "node" under Login
+// Items → Allow in the Background — easy to switch off without knowing what it is, and once off, macOS
+// keeps that verdict for the label. The agent now starts the launcher inside X Bookmarks Sync.app (listed
+// under that name) with a new label; install removes the legacy one.
+export const LABEL = "com.xbookmarks.sync.agent";
+export const LEGACY_LABELS = ["com.xbookmarks.sync"];
 export const CONFIG_DIR = join(homedir(), ".config", "xbookmarks-sync");
 export const CONFIG_PATH = join(CONFIG_DIR, "config.json");
 export const STATE_DIR = join(homedir(), ".local", "state", "xbookmarks-sync");

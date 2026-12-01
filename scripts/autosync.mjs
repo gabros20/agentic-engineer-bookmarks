@@ -3,8 +3,9 @@
 // hour, at each sync slot and at login (--scheduled); each tick decides whether a sync is due (daily
 // slots — default 11:00 + 14:00 —, same-day retries, missed-slot catch-up — scripts/lib/sync-state.mjs).
 // LaunchAgents load at login, so the schedule survives restarts; missed ticks while asleep coalesce
-// into one on wake. macOS lists the agent under Login Items → "Allow in the Background" as "node":
-// switched off there, it never loads (doctor + install say so).
+// into one on wake. launchd starts the launcher inside X Bookmarks Sync.app (which execs node), so macOS
+// lists it under Login Items → "Allow in the Background" as "X Bookmarks Sync"; switched off there, it
+// never loads at login (doctor + install + status say so).
 //
 //   npm run autosync -- setup            guided, idempotent first-time setup (+ re-run any time to repair)
 //   npm run autosync -- doctor           read-only health check: ✓/⚠/✖ per dependency, with the fix
@@ -34,6 +35,7 @@ import {
   KEYCHAIN_SERVICE,
   KEYCHAIN_TOKEN_ACCOUNT,
   LABEL,
+  LEGACY_LABELS,
   LAST_RUN_PATH,
   LOG_DIR,
   PLIST_PATH,
@@ -51,7 +53,7 @@ import {
   writeEnvFileVar,
 } from "./lib/autosync-config.mjs";
 import { probeRest, resolveAccountId } from "./lib/embed-transport.mjs";
-import { APP_PATH, STATUS_PAGE, buildNotifierApp, notifierInstalled, notify } from "./lib/notifier.mjs";
+import { APP_PATH, LAUNCHER_PATH, STATUS_PAGE, buildNotifierApp, notifierInstalled, notify } from "./lib/notifier.mjs";
 import { attemptsToday, describeSlots, formatSlot, formatWhen, loadState, nextRunAt, parseSlots, tickMinutes } from "./lib/sync-state.mjs";
 
 const [command = "status", ...rest] = process.argv.slice(2);
@@ -74,7 +76,7 @@ function xmlEscape(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function plist({ node, config }) {
+function plist({ node, config, launcher }) {
   // Real path of the node binary: version managers (fnm/nvm) hand shells a per-session symlink that
   // disappears; launchd needs the stable install path. Its bin dir also holds npm + global xrelay.
   const path = [dirname(node), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":");
@@ -88,7 +90,7 @@ function plist({ node, config }) {
 <dict>
   <key>Label</key><string>${LABEL}</string>
   <key>ProgramArguments</key>
-  <array>
+  <array>${launcher ? `\n    <string>${xmlEscape(LAUNCHER_PATH)}</string>` : ""}
     <string>${xmlEscape(node)}</string>
     <string>${xmlEscape(join(REPO_ROOT, "scripts", "auto-sync.mjs"))}</string>
     <string>--scheduled</string>
@@ -116,7 +118,29 @@ ${ticks}
 /** Opens System Settings at Login Items & Extensions (only shows the pane; changes nothing). */
 const LOGIN_ITEMS_PANE = "x-apple.systempreferences:com.apple.LoginItems-Settings.extension";
 const BLOCKED_HINT =
-  'macOS is blocking it: System Settings → General → Login Items & Extensions → "Allow in the Background" → turn on "node" (that is this sync), then run: npm run autosync -- install';
+  'macOS is blocking it: System Settings → General → Login Items & Extensions → "Allow in the Background" → turn on "X Bookmarks Sync", then run: npm run autosync -- install';
+
+/**
+ * macOS's background-item verdict for the agent — "allowed" | "disallowed" | null (nothing logged in the
+ * window). Read from the backgroundtaskmanagement log because `sfltool dumpbtm` needs admin. This is what
+ * decides whether launchd loads the agent at login: a disallowed agent can still be bootstrapped by hand
+ * (so it runs until the next restart), which once made a reinstall look like a fix for a few hours.
+ */
+function backgroundDisposition(window = "24h") {
+  const predicate = `subsystem == "com.apple.backgroundtaskmanagement" AND eventMessage CONTAINS "${LABEL}.plist" AND eventMessage CONTAINS "disposition="`;
+  const res = spawnSync("/usr/bin/log", ["show", "--style", "compact", "--last", window, "--predicate", predicate], { encoding: "utf8", timeout: 90_000 });
+  const last = [...(res.stdout ?? "").matchAll(/disposition=\[([^\]]*)\]/g)].at(-1)?.[1];
+  if (!last) return null;
+  return /\bdisallowed\b/.test(last) ? "disallowed" : /\ballowed\b/.test(last) ? "allowed" : null;
+}
+
+const RESTART_HINT =
+  'macOS has it switched off: it runs now, but NOT after the next restart. System Settings → General → Login Items & Extensions → "Allow in the Background" → turn on "X Bookmarks Sync"';
+
+/** The node binary the agent runs (after the launcher, when there is one). */
+function nodeInPlist(text) {
+  return [...text.matchAll(/<string>([^<]*\/node)<\/string>/g)][0]?.[1];
+}
 
 function install() {
   const config = loadConfig();
@@ -140,11 +164,18 @@ function install() {
 
   const built = buildNotifierApp();
   console.log(built.ok ? `✓ notifier app  ${APP_PATH}` : `! notifier app could not be built (${built.error}) — falling back to plain notifications`);
+  if (built.ok && !built.launcher) console.log('! no C compiler (xcode-select --install) — the agent runs node directly and macOS lists it as "node"');
+
+  // Retire the old agent(s): a second loaded copy would double every tick.
+  for (const old of LEGACY_LABELS) {
+    launchctl("bootout", `${domain}/${old}`);
+    rmSync(join(dirname(PLIST_PATH), `${old}.plist`), { force: true });
+  }
 
   const node = realpathSync(process.execPath);
   mkdirSync(LOG_DIR, { recursive: true }); // launchd writes its stdout/stderr here and won't create the folder
   mkdirSync(dirname(PLIST_PATH), { recursive: true });
-  writeFileSync(PLIST_PATH, plist({ node, config: next }));
+  writeFileSync(PLIST_PATH, plist({ node, config: next, launcher: built.ok && built.launcher }));
 
   launchctl("bootout", service); // ignore "not loaded"
   const res = launchctl("bootstrap", domain, PLIST_PATH);
@@ -154,6 +185,11 @@ function install() {
   }
 
   console.log(`✓ installed ${LABEL}: syncs daily at ${describeSlots(next)} (hourly checks, same-day retries, catch-up at login)`);
+  if (backgroundDisposition("5m") === "disallowed") {
+    spawnSync("/usr/bin/open", [LOGIN_ITEMS_PANE]);
+    console.log(`\n✖ ${RESTART_HINT}.\n`);
+    process.exitCode = 1;
+  }
   console.log(`  node   ${node}`);
   console.log(`  plist  ${PLIST_PATH}`);
   console.log(`  config ${CONFIG_PATH}`);
@@ -308,11 +344,12 @@ function status() {
     if (printed.status === 0) {
       const pick = (key) => printed.stdout.match(new RegExp(`\\n\\s*${key} = ([^\\n]+)`))?.[1]?.trim();
       console.log(`Agent        loaded · state ${pick("state") ?? "?"} · last exit ${pick("last exit code") ?? "n/a"}`);
+      if (backgroundDisposition() === "disallowed") console.log(`! ${RESTART_HINT}`);
     } else {
       console.log(`Agent        plist present but NOT loaded — ${BLOCKED_HINT}`);
     }
     const plistText = readFileSync(PLIST_PATH, "utf8");
-    const node = plistText.match(/<array>\s*<string>([^<]+)<\/string>/)?.[1];
+    const node = nodeInPlist(plistText);
     if (node && !existsSync(node)) console.log(`! node binary is gone (${node}) — reinstall after a Node upgrade: npm run autosync -- install`);
     if (!plistText.includes("--scheduled")) console.log("! old single-daily schedule — upgrade: npm run autosync -- install");
   }
@@ -385,8 +422,10 @@ async function runChecks() {
   else {
     const loaded = launchctl("print", service).status === 0;
     const text = readFileSync(PLIST_PATH, "utf8");
-    const node = text.match(/<array>\s*<string>([^<]+)<\/string>/)?.[1];
+    const node = nodeInPlist(text);
+    const disposition = backgroundDisposition();
     if (!loaded) add("error", "Schedule", "agent installed but not loaded — macOS doesn't run it", BLOCKED_HINT);
+    else if (disposition === "disallowed") add("error", "Schedule", "loaded, but switched off in Login Items — stops at the next restart", RESTART_HINT);
     else if (node && !existsSync(node)) add("error", "Schedule", `node binary gone (${node})`, "npm run autosync -- install");
     else if (!text.includes("--scheduled")) add("warn", "Schedule", "old once-a-day schedule (no retries/catch-up)", "npm run autosync -- install");
     else if (!slotMinutesInPlist(text, config)) add("warn", "Schedule", `the agent's wake-up times predate the ${describeSlots(config)} slots`, "npm run autosync -- install");

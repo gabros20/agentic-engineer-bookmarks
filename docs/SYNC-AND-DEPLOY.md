@@ -91,11 +91,18 @@ ignoring the schedule once) · `logs` · `notify-test`.
   nothing changed. The Worker's secret-gated `GET /sync-status` (+ the manifest's `publishedAt`) → the
   session-gated `/api/sync-status` → the menu line "Synced 2 hours ago"; after 3 days an amber dot on the
   menu + a warning. This is the alarm that still works when the agent itself isn't running.
-- **Agent not loaded** (`status`/`doctor`: "macOS is blocking it"): macOS lists the agent as **"node"**
-  under System Settings → General → Login Items & Extensions → *Allow in the Background*; switched off
-  there, launchd never loads it (Nov 2026: off for 5 days, unnoticed). Turn it on, then
-  `npm run autosync -- install` (which opens that settings pane when the load fails). It stays "node"
-  rather than a branded wrapper on purpose: the Documents (TCC) grant belongs to the node binary.
+- **The agent's name in macOS:** launchd starts `X Bookmarks Sync.app/Contents/MacOS/xbookmarks-sync`, a
+  tiny C `execv` shim compiled by `install` (needs the Xcode command line tools; without them the agent
+  runs node directly). macOS names a background item after the app holding its program, so System Settings
+  → General → Login Items & Extensions → *Allow in the Background* lists **"X Bookmarks Sync"**. The shim
+  replaces itself with node, so the Documents (TCC) grant that belongs to the node binary still applies.
+  Label `com.xbookmarks.sync.agent`; `install` removes the legacy `com.xbookmarks.sync`, which ran node
+  directly, was listed as **"node"**, got switched off there and stayed off (Nov 2026: 5 days, then a
+  reinstall that only lasted until the next restart).
+- **Switched off** (`status`/`doctor`: "macOS is blocking it" / "stops at the next restart"): a disallowed
+  agent never loads at login, though `launchctl bootstrap` still runs it until a restart. The tools read
+  macOS's verdict from the backgroundtaskmanagement log (`sfltool dumpbtm` needs admin). Turn it on, then
+  `npm run autosync -- install` (which opens that settings pane).
 - **Notifications** come from `~/Applications/X Bookmarks Sync.app` (own name + icon). Success: "+N new
   bookmarks". Failures are classified (`scripts/lib/sync-errors.mjs`) and name the fix; retryable ones stay
   quiet until the day's last attempt, auth problems notify at once, one per cause per day; "No bookmark sync

@@ -19,6 +19,21 @@ export const APP_NAME = "X Bookmarks Sync";
 export const APP_PATH = join(homedir(), "Applications", `${APP_NAME}.app`);
 export const APP_BUNDLE_ID = "com.xbookmarks.sync.notifier";
 export const NOTIFY_PAYLOAD = join(CONFIG_DIR, "notify.json");
+/** launchd's program for the sync agent: a tiny exec() shim inside the app, so macOS's Login Items list
+ *  the background item as "X Bookmarks Sync" (the app holding the program) instead of "node". It replaces
+ *  itself with node, so the run — and node's Documents (TCC) grant for the repo — is exactly as before. */
+export const LAUNCHER_PATH = join(APP_PATH, "Contents", "MacOS", "xbookmarks-sync");
+
+const LAUNCHER_SOURCE = `// X Bookmarks Sync launcher (built by scripts/lib/notifier.mjs): exec argv[1..] — node + the sync script.
+#include <stdio.h>
+#include <unistd.h>
+int main(int argc, char **argv) {
+  if (argc < 2) { fprintf(stderr, "usage: xbookmarks-sync <program> [args...]\\n"); return 64; }
+  execv(argv[1], argv + 1);
+  perror("xbookmarks-sync: execv");
+  return 127;
+}
+`;
 export const STATUS_PAGE = join(STATE_DIR, "status.html");
 const ICON_PNG = join(REPO_ROOT, "scripts", "assets", "sync-icon.png");
 
@@ -67,7 +82,7 @@ end field
 
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: "utf8", ...opts });
 
-/** (Re)build the notifier applet. Returns { ok, error? }. Idempotent. */
+/** (Re)build the notifier applet (+ the agent's launcher). Returns { ok, launcher, error? }. Idempotent. */
 export function buildNotifierApp() {
   const work = mkdtempSync(join(tmpdir(), "xbm-notifier-"));
   try {
@@ -102,11 +117,17 @@ export function buildNotifierApp() {
       if (res.status !== 0) return { ok: false, error: `iconutil: ${res.stderr.trim()}` };
     }
 
+    // The agent's launcher. Without a C compiler (Xcode command line tools) the agent runs node directly.
+    const launcherSrc = join(work, "launcher.c");
+    writeFileSync(launcherSrc, LAUNCHER_SOURCE);
+    // Through xcrun: it supplies the macOS SDK (the toolchain's cc on its own can't find <unistd.h>).
+    const built = run("/usr/bin/xcrun", ["cc", "-O2", "-o", LAUNCHER_PATH, launcherSrc]).status === 0;
+
     // Ad-hoc signature after editing the bundle (an unsigned/modified applet won't launch cleanly).
     res = run("/usr/bin/codesign", ["--force", "--deep", "--sign", "-", APP_PATH]);
     if (res.status !== 0) return { ok: false, error: `codesign: ${res.stderr.trim()}` };
     run("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister", ["-f", APP_PATH]);
-    return { ok: true };
+    return { ok: true, launcher: built && existsSync(LAUNCHER_PATH) };
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
