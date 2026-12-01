@@ -1,9 +1,10 @@
 import { requireMcpAuth } from "@better-auth/mcp";
 import { type AuthInfo, McpServer, createMcpHandler } from "@modelcontextprotocol/server";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { MCP_RESOURCE, MCP_SCOPE, auth } from "@/lib/auth";
-import { BookmarkServiceError, getBookmark, searchBookmarks } from "@/lib/server/bookmark-service";
+import { BookmarkServiceError, getBookmark, searchBookmarks, warmBookmarkService } from "@/lib/server/bookmark-service";
 
 // ---------------------------------------------------------------------------
 // MCP server — the web app's bookmark search, exposed to MCP clients (Claude
@@ -150,6 +151,9 @@ const handle = requireMcpAuth(
       resource: new URL(MCP_RESOURCE),
       extra: { userId: claims.sub },
     };
+    // Warm the archive + index in the background (no-op when warm), so initialize / tools/list
+    // prepares the instance for the first search_bookmarks.
+    after(() => warmBookmarkService());
     return mcpHandler.fetch(request, { authInfo });
   },
   { resource: MCP_RESOURCE, requiredScopes: [MCP_SCOPE] },

@@ -379,3 +379,10 @@ measuring change, not an absolute grade.
 | hu-en-pair | 16 | 0.56 (top-10 overlap HU↔EN 0.61; dashboard and agent-evals only 0.3) | 0.70 |
 | entity-mention | 3 | 0.67 | 0.67 |
 | overall | 92 | 0.64 | 0.71 |
+
+**MCP cold start.** The first `search_bookmarks` after a deploy timed out in the MCP client: the new
+instance had to load the archive (28 MB) and the index (45 MB) inside that one call. The web app
+already warms on page load, but the MCP didn't. Fix: after every authenticated MCP request the route
+runs `after(warmBookmarkService)`, which loads both (a no-op when warm), so the client's initialize /
+tools/list warms the instance before its first search. Worker `a06cc1c7` deployed with the
+`translation` field; doctor relay check 10/10.

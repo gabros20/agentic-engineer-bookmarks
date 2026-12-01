@@ -272,3 +272,14 @@ export async function getBookmark(id: string) {
   const post = byId.get(id.trim());
   return post ? toBookmarkDetail(post) : null;
 }
+
+/**
+ * Load the archive + the search index ahead of the first search (both are ~30–45 MB cold). The MCP
+ * route fires this after every authenticated request, so a client's initialize / tools/list warms the
+ * instance before its first search_bookmarks (a cold first search could outrun the client's timeout).
+ * A no-op when warm; never throws.
+ */
+export async function warmBookmarkService(): Promise<void> {
+  const { warmSearchEngine } = await import("@/lib/server/search-engine");
+  await Promise.all([loadArchive().catch((err) => console.error("[bookmark-service] archive warm-up failed:", err)), warmSearchEngine()]);
+}
