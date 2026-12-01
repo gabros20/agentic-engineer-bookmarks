@@ -1,0 +1,395 @@
+{
+  "generated_at": "2026-12-01T21:47:11.434Z",
+  "engine": "local",
+  "rewrites": true,
+  "model": "@cf/baai/bge-m3",
+  "rerank_model": "@cf/baai/bge-reranker-base",
+  "index_count": 8007,
+  "vector_count": 14416,
+  "query_count": 32,
+  "classes_filter": null,
+  "gate": null,
+  "overall": {
+    "n": 32,
+    "recall10": 0.7188,
+    "mrr10": 0.6441,
+    "ndcg10": 0.6452,
+    "author_p10": 0.875
+  },
+  "by_class": {
+    "article-title": {
+      "n": 4,
+      "recall10": 1,
+      "mrr10": 0.7778,
+      "ndcg10": 0.8253
+    },
+    "en-topic": {
+      "n": 8,
+      "recall10": 0.5625,
+      "mrr10": 0.5417,
+      "ndcg10": 0.5096
+    },
+    "handle": {
+      "n": 4,
+      "recall10": 0.875,
+      "mrr10": 0.8333,
+      "ndcg10": 0.8297,
+      "author_p10": 0.875
+    },
+    "hu-topic": {
+      "n": 5,
+      "recall10": 0.4,
+      "mrr10": 0.3,
+      "ndcg10": 0.2897
+    },
+    "paraphrase": {
+      "n": 4,
+      "recall10": 0.5,
+      "mrr10": 0.5,
+      "ndcg10": 0.5
+    },
+    "phrase": {
+      "n": 7,
+      "recall10": 1,
+      "mrr10": 0.9048,
+      "ndcg10": 0.9286
+    }
+  },
+  "pairs": [],
+  "broad_tail": {
+    "n": 18,
+    "medianResultCount": 45,
+    "p90ResultCount": 70
+  },
+  "latency_ms": {
+    "p50": 1047,
+    "p90": 1529,
+    "max": 3337
+  },
+  "per_query": [
+    {
+      "query": "model context protocol",
+      "class": "en-topic",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 0.8503449055347546,
+      "resultCount": 34,
+      "ms": 1301
+    },
+    {
+      "query": "vector database",
+      "class": "en-topic",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 0.9197207891481876,
+      "resultCount": 49,
+      "ms": 1018
+    },
+    {
+      "query": "retrieval augmented generation",
+      "class": "en-topic",
+      "precision": "broad",
+      "recall10": 0.5,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.3065735963827292,
+      "resultCount": 29,
+      "ms": 898
+    },
+    {
+      "query": "LLM fine-tuning techniques",
+      "class": "en-topic",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 48,
+      "ms": 1519
+    },
+    {
+      "query": "claude code best practices",
+      "class": "en-topic",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 40,
+      "ms": 962
+    },
+    {
+      "query": "context engineering",
+      "class": "en-topic",
+      "precision": "exact",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 71,
+      "ms": 1330
+    },
+    {
+      "query": "multi-agent orchestration",
+      "class": "en-topic",
+      "precision": "exact",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 64,
+      "ms": 3337
+    },
+    {
+      "query": "AI coding agent swarm",
+      "class": "en-topic",
+      "precision": "broad",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 70,
+      "ms": 1380
+    },
+    {
+      "query": "hogyan működik a Model Context Protocol",
+      "class": "hu-topic",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 0.8175295903539445,
+      "resultCount": 45,
+      "ms": 944
+    },
+    {
+      "query": "mi az a vektor adatbázis",
+      "class": "hu-topic",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 0.5,
+      "ndcg10": 0.6309297535714575,
+      "resultCount": 50,
+      "ms": 1164
+    },
+    {
+      "query": "kódellenőrzés AI ügynökökkel",
+      "class": "hu-topic",
+      "precision": "broad",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 78,
+      "ms": 1240
+    },
+    {
+      "query": "önjavító AI ügynök rendszer",
+      "class": "hu-topic",
+      "precision": "broad",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 49,
+      "ms": 1544
+    },
+    {
+      "query": "több ügynökös orchestration",
+      "class": "hu-topic",
+      "precision": "broad",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 37,
+      "ms": 848
+    },
+    {
+      "query": "akshay_pachaar",
+      "class": "handle",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 53,
+      "ms": 714,
+      "author_p10": 1
+    },
+    {
+      "query": "mattpocockuk",
+      "class": "handle",
+      "precision": "exact",
+      "recall10": 0.8,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.6410457898283652,
+      "resultCount": 50,
+      "ms": 725,
+      "author_p10": 0.8
+    },
+    {
+      "query": "rauchg",
+      "class": "handle",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 54,
+      "ms": 1164,
+      "author_p10": 1
+    },
+    {
+      "query": "LangChain",
+      "class": "handle",
+      "precision": "exact",
+      "recall10": 0.7,
+      "mrr10": 1,
+      "ndcg10": 0.6777277508780454,
+      "resultCount": 64,
+      "ms": 855,
+      "author_p10": 0.7
+    },
+    {
+      "query": "How to Create the Right Skill for Your AI Agent",
+      "class": "article-title",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 0.1111111111111111,
+      "ndcg10": 0.3010299956639812,
+      "resultCount": 49,
+      "ms": 1529
+    },
+    {
+      "query": "Agentic OS: Turning a Model Into a System",
+      "class": "article-title",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 32,
+      "ms": 1015
+    },
+    {
+      "query": "Obsidian: A Vault That Never Forgets and Never Lets You Repeat Yourself",
+      "class": "article-title",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 37,
+      "ms": 1043
+    },
+    {
+      "query": "What the hell is a loop, anyway?",
+      "class": "article-title",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 63,
+      "ms": 1054
+    },
+    {
+      "query": "stop typing use context7 in every prompt",
+      "class": "phrase",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 23,
+      "ms": 945
+    },
+    {
+      "query": "github for prompts just got better",
+      "class": "phrase",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 75,
+      "ms": 1001
+    },
+    {
+      "query": "a harness that compiles itself",
+      "class": "phrase",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 59,
+      "ms": 1196
+    },
+    {
+      "query": "web scraping will never be the same",
+      "class": "phrase",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 0.3333333333333333,
+      "ndcg10": 0.5,
+      "resultCount": 56,
+      "ms": 1047
+    },
+    {
+      "query": "microvms are the gift that keeps on giving",
+      "class": "phrase",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 27,
+      "ms": 671
+    },
+    {
+      "query": "YOLO11 ships knowing 80 objects",
+      "class": "phrase",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 22,
+      "ms": 675
+    },
+    {
+      "query": "Brain2Qwerty V1 is officially published",
+      "class": "phrase",
+      "precision": "exact",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 17,
+      "ms": 948
+    },
+    {
+      "query": "a shared way for AI apps to plug into your data without custom code for every source",
+      "class": "paraphrase",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 46,
+      "ms": 1813
+    },
+    {
+      "query": "reading a webpage by taking a screenshot instead of parsing the raw html",
+      "class": "paraphrase",
+      "precision": "broad",
+      "recall10": 1,
+      "mrr10": 1,
+      "ndcg10": 1,
+      "resultCount": 42,
+      "ms": 1402
+    },
+    {
+      "query": "a coding tool that rewrites its own internal prompts and tools based on performance feedback",
+      "class": "paraphrase",
+      "precision": "broad",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 40,
+      "ms": 1365
+    },
+    {
+      "query": "storing and searching information by meaning using numeric representations instead of exact words",
+      "class": "paraphrase",
+      "precision": "broad",
+      "recall10": 0,
+      "mrr10": 0,
+      "ndcg10": 0,
+      "resultCount": 56,
+      "ms": 1396
+    }
+  ]
+}

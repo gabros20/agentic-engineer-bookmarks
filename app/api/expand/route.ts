@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { generateQueryRewrites } from "@/lib/server/query-expand";
+import { expandQuery } from "@/lib/server/query-expand";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -46,6 +46,6 @@ export async function POST(request: NextRequest) {
   const { query } = parsed.data;
 
   // Prompt + model live in lib/server/query-expand.ts (shared with the MCP search tool).
-  const rewrites = await generateQueryRewrites(query, request.signal);
-  return NextResponse.json({ rewrites });
+  // → { translation: string | null, rewrites: string[] }
+  return NextResponse.json(await expandQuery(query, request.signal));
 }

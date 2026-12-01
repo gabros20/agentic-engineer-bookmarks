@@ -35,7 +35,7 @@ import { useSavedChats, useSavedDigests } from "@/lib/queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { toDigestSource } from "@/lib/digest-source";
 import type { DigestSource } from "@/lib/digest-schema";
-import { fetchQueryRewrites } from "@/lib/expand-client";
+import { NO_EXPANSION, fetchQueryExpansion, type QueryExpansion } from "@/lib/expand-client";
 import type { DataWorkerMessage } from "@/lib/data-worker";
 import { clearArchiveCache } from "@/lib/archive-cache";
 import { useLanguage, type MessageKey } from "@/lib/i18n";
@@ -434,16 +434,16 @@ export function BookmarksApp() {
 
     // LLM rewrites still fetched client-side (broad only, /api/expand — session-gated server
     // side now) and passed to the Worker, which merges them with its own static synonym
-    // expansions server-side. fetchQueryRewrites has a hard non-blocking-failure contract ([]
+    // expansions server-side. fetchQueryExpansion has a hard non-blocking-failure contract (empty
     // on timeout/error/abort — lib/expand-client.ts), so a slow/dead LLM costs at most
     // REWRITE_TIMEOUT_MS, never a failed search.
-    const rewritesPromise: Promise<string[]> =
-      precision === "broad"
-        ? fetchQueryRewrites(q, lang, controller.signal)
-        : Promise.resolve<string[]>([]);
+    const expansionPromise: Promise<QueryExpansion> =
+      precision === "broad" ? fetchQueryExpansion(q, lang, controller.signal) : Promise.resolve(NO_EXPANSION);
 
-    rewritesPromise
-      .then((rewrites) => searchViaWorker({ query: q, precision, rewrites, signal: controller.signal }))
+    expansionPromise
+      .then(({ translation, rewrites }) =>
+        searchViaWorker({ query: q, precision, translation, rewrites, signal: controller.signal }),
+      )
       .then((results) => {
         if (cancelled) return;
         // A results swap re-renders the grid: keep it a transition so typing preempts it.

@@ -114,7 +114,7 @@ console.log("loading cross-encoder reranker (Xenova/ms-marco-MiniLM-L-6-v2)…")
 await warmupReranker();
 
 // NOTE (Task 11 gate honesty): this harness reranks against the RAW golden query text —
-// there is no offline LLM-rewrite step here (fetchQueryRewrites/lib/expand-client.ts is a
+// there is no offline LLM-rewrite step here (fetchQueryExpansion/lib/expand-client.ts is a
 // live network call gated behind a passkey, not something this harness invokes). In
 // production, a broad hu-topic query that gets an LLM English rewrite reranks against that
 // EN string (see components/bookmarks-app.tsx's search effect); here every hu-topic query

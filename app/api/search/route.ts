@@ -23,6 +23,7 @@ type SearchBody = {
   query?: unknown;
   precision?: unknown;
   rewrites?: unknown;
+  translation?: unknown;
   limit?: unknown;
 };
 
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
   }
 
-  const { query, precision, rewrites, limit } = body;
+  const { query, precision, rewrites, translation, limit } = body;
 
   // 2. Empty/whitespace query → empty results, WITHOUT touching quota. Mirrors the Worker's own
   //    empty-query short-circuit so the client contract is unchanged for a cleared search box.
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
     // client search actually cancels the billable Workers-AI call upstream (the whole cost
     // rationale of the proxy lockdown). Either firing rejects → the catch below returns the 502.
     // The local Vercel engine, with the Worker's /search as a fallback (lib/server/search-upstream).
-    const { status, data } = await runSearchRequest(worker, { query, precision, rewrites, limit }, request.signal);
+    const { status, data } = await runSearchRequest(worker, { query, precision, rewrites, translation, limit }, request.signal);
     // Pass the Worker's JSON body + status through unchanged (the client depends on the exact
     // { results, phase } shape). A non-JSON body from the Worker is treated as a bad gateway.
     if (data === null) {

@@ -3,16 +3,19 @@
 // no component state, just a module-level cache (mirrors lib/digest-cache.ts's
 // normalize-key convention) and a fetch wrapper.
 //
-// Hard non-blocking-failure contract: fetchQueryRewrites NEVER throws and NEVER
+// Hard non-blocking-failure contract: fetchQueryExpansion NEVER throws and NEVER
 // hangs the caller past REWRITE_TIMEOUT_MS — on any failure (network error,
 // non-OK response, invalid response shape, timeout, or caller-signalled abort)
-// it resolves to []. Callers merge that into an existing expansion list, so an
-// empty array is exactly "proceed as if this call never happened."
+// it resolves to NO_EXPANSION, which is exactly "proceed as if this call never happened."
+
+/** The English translation of a non-English query (null for English) + English rewrites. */
+export type QueryExpansion = { translation: string | null; rewrites: string[] };
+export const NO_EXPANSION: QueryExpansion = Object.freeze({ translation: null, rewrites: [] }) as QueryExpansion;
 
 export const REWRITE_TIMEOUT_MS = 1500;
 
 const CACHE_MAX_ENTRIES = 50;
-const cache = new Map<string, string[]>();
+const cache = new Map<string, QueryExpansion>();
 
 function normalize(query: string) {
   return query.trim().toLowerCase().replace(/\s+/g, " ");
@@ -27,12 +30,12 @@ function cacheKey(language: "en" | "hu", query: string) {
   return `${language}:${normalize(query)}`;
 }
 
-function rememberInCache(key: string, rewrites: string[]) {
+function rememberInCache(key: string, expansion: QueryExpansion) {
   // Map preserves insertion order; re-setting an existing key doesn't reorder
   // it unless we delete first, so delete-then-set both refreshes recency and
   // keeps the oldest entry as `.next().value` for drop-oldest eviction below.
   cache.delete(key);
-  cache.set(key, rewrites);
+  cache.set(key, expansion);
   if (cache.size > CACHE_MAX_ENTRIES) {
     const oldestKey = cache.keys().next().value;
     if (oldestKey !== undefined) cache.delete(oldestKey);
@@ -40,29 +43,29 @@ function rememberInCache(key: string, rewrites: string[]) {
 }
 
 /**
- * Fetch up to 3 LLM-generated query rewrites from /api/expand. Returns [] on
+ * Fetch the LLM query expansion from /api/expand. Returns NO_EXPANSION on
  * ANY failure — non-OK response, network error, invalid response shape, the
  * internal REWRITE_TIMEOUT_MS timeout, or the caller's own `signal` aborting.
  * No retries (route cost containment, per brief). Results are cached
  * in-memory per `${language}:${normalizedQuery}`, capped at ~50 entries with
  * drop-oldest eviction.
  */
-export async function fetchQueryRewrites(
+export async function fetchQueryExpansion(
   query: string,
   language: "en" | "hu",
   signal?: AbortSignal,
-): Promise<string[]> {
+): Promise<QueryExpansion> {
   // F2 cheap guard: below this length a rewrite call is almost certainly mid-keystroke
   // noise (single letters, a stray character surviving the debounce). Chosen here — the
   // one call site that reaches the paid route — rather than in the caller, so every future
-  // caller of fetchQueryRewrites inherits the guard for free.
-  if (query.trim().length < 3) return [];
+  // caller of fetchQueryExpansion inherits the guard for free.
+  if (query.trim().length < 3) return NO_EXPANSION;
 
   const key = cacheKey(language, query);
   const cached = cache.get(key);
   if (cached) return cached;
 
-  if (signal?.aborted) return [];
+  if (signal?.aborted) return NO_EXPANSION;
 
   const timeoutController = new AbortController();
   const timeoutId = setTimeout(() => timeoutController.abort(), REWRITE_TIMEOUT_MS);
@@ -76,21 +79,28 @@ export async function fetchQueryRewrites(
       body: JSON.stringify({ query, language }),
       signal: timeoutController.signal,
     });
-    if (!response.ok) return [];
+    if (!response.ok) return NO_EXPANSION;
 
-    const data: unknown = await response.json();
-    const rewrites =
-      data && typeof data === "object" && "rewrites" in data && Array.isArray((data as { rewrites: unknown }).rewrites)
-        ? (data as { rewrites: unknown[] }).rewrites.filter((r): r is string => typeof r === "string")
-        : null;
-    if (!rewrites) return [];
+    const expansion = parseExpansion(await response.json());
+    if (!expansion) return NO_EXPANSION;
 
-    rememberInCache(key, rewrites);
-    return rewrites;
+    rememberInCache(key, expansion);
+    return expansion;
   } catch {
-    return [];
+    return NO_EXPANSION;
   } finally {
     clearTimeout(timeoutId);
     signal?.removeEventListener("abort", onCallerAbort);
   }
+}
+
+/** `{ translation?, rewrites }` from /api/expand, or null if the shape is wrong. */
+export function parseExpansion(data: unknown): QueryExpansion | null {
+  if (!data || typeof data !== "object") return null;
+  const { rewrites, translation } = data as { rewrites?: unknown; translation?: unknown };
+  if (!Array.isArray(rewrites)) return null;
+  return {
+    translation: typeof translation === "string" && translation.trim() ? translation.trim() : null,
+    rewrites: rewrites.filter((r): r is string => typeof r === "string"),
+  };
 }

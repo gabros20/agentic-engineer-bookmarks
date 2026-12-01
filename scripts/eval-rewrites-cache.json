@@ -1,0 +1,128 @@
+{
+  "Obsidian: A Vault That Never Forgets and Never Lets You Repeat Yourself": {
+    "translation": null,
+    "rewrites": [
+      "Obsidian vault knowledge management system nonredundant notes",
+      "Obsidian Zettelkasten note linking vault setup templates"
+    ]
+  },
+  "What the hell is a loop, anyway?": {
+    "translation": null,
+    "rewrites": [
+      "programming loop definition purpose how it works",
+      "for loop vs while loop explanation"
+    ]
+  },
+  "claude code best practices": {
+    "translation": null,
+    "rewrites": [
+      "Claude Code best practices for LLM coding agents",
+      "Claude Code prompting guidelines code review"
+    ]
+  },
+  "Agentic OS: Turning a Model Into a System": {
+    "translation": null,
+    "rewrites": [
+      "agentic OS framework converting LLM into autonomous system",
+      "agentic operating system design patterns for LLM orchestration"
+    ]
+  },
+  "hogyan működik a Model Context Protocol": {
+    "translation": "how does the Model Context Protocol work",
+    "rewrites": [
+      "Model Context Protocol MCP how it works architecture spec",
+      "MCP client server message flow tools resources prompts"
+    ]
+  },
+  "mi az a vektor adatbázis": {
+    "translation": "what is a vector database",
+    "rewrites": [
+      "vector database definition embeddings similarity search",
+      "vector database vs traditional database use cases"
+    ]
+  },
+  "retrieval augmented generation": {
+    "translation": null,
+    "rewrites": [
+      "RAG retrieval augmented generation LLM prompting architecture",
+      "retrieval augmented generation for question answering pipelines"
+    ]
+  },
+  "model context protocol": {
+    "translation": null,
+    "rewrites": [
+      "Model Context Protocol MCP agent tooling LLM integration",
+      "MCP model context protocol spec client server implementation"
+    ]
+  },
+  "a shared way for AI apps to plug into your data without custom code for every source": {
+    "translation": null,
+    "rewrites": [
+      "shared integration layer for AI apps connecting to data sources without custom code",
+      "standardized AI data connector / plug-in interface for multiple data sources"
+    ]
+  },
+  "több ügynökös orchestration": {
+    "translation": "multi-agent orchestration",
+    "rewrites": [
+      "multi-agent orchestration frameworks AI agents",
+      "LLM multi-agent system coordination and routing"
+    ]
+  },
+  "reading a webpage by taking a screenshot instead of parsing the raw html": {
+    "translation": null,
+    "rewrites": [
+      "webpage reading via screenshot rendering instead of HTML parsing OCR",
+      "headless browser screenshot capture to extract page content"
+    ]
+  },
+  "LLM fine-tuning techniques": {
+    "translation": null,
+    "rewrites": [
+      "LLM fine tuning methods instruction tuning preference optimization LoRA adapters",
+      "parameter efficient fine tuning vs full fine tuning QLoRA best practices"
+    ]
+  },
+  "önjavító AI ügynök rendszer": {
+    "translation": "self-correcting AI agent system",
+    "rewrites": [
+      "self-correcting AI agent framework",
+      "AI agents that detect and repair errors"
+    ]
+  },
+  "How to Create the Right Skill for Your AI Agent": {
+    "translation": null,
+    "rewrites": [
+      "AI agent skill creation training workflow best practices",
+      "LLM tool calling skill engineering for AI agents prompt patterns"
+    ]
+  },
+  "storing and searching information by meaning using numeric representations instead of exact words": {
+    "translation": null,
+    "rewrites": [
+      "semantic search vector embeddings numeric representations avoid keyword matching",
+      "meaning-based information storage and retrieval using embeddings and similarity search"
+    ]
+  },
+  "a coding tool that rewrites its own internal prompts and tools based on performance feedback": {
+    "translation": null,
+    "rewrites": [
+      "AI coding agent self-modifying prompts and tool definitions using performance feedback",
+      "LLM coding tool that adapts system prompts and toolset based on evaluation metrics"
+    ]
+  },
+  "kódellenőrzés AI ügynökökkel": {
+    "translation": "code review with AI agents",
+    "rewrites": [
+      "AI agent code review workflows LLM-based",
+      "automated PR review agent LLM coding assistant"
+    ]
+  },
+  "AI coding agent swarm": {
+    "translation": null,
+    "rewrites": [
+      "LLM coding agent swarm coordination multi-agent framework",
+      "multi-agent LLM coding agents swarm orchestration GitHub Copilot agents"
+    ]
+  }
+}

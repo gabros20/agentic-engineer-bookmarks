@@ -15,3 +15,4 @@ dist/
 # 8080` → the Worker's DATA_BASE_URL dev fallback). Untracked so they leave git AND stop
 # deploying to Vercel. Refresh prod with `npm run upload:r2` after a sync. See docs/SYNC-AND-DEPLOY.md.
 public/data/
+scripts/eval-runs/

@@ -24,6 +24,7 @@ export type WorkerSearchBody = {
   query: unknown;
   precision: unknown;
   rewrites?: unknown;
+  translation?: unknown;
   limit?: unknown;
 };
 
@@ -67,10 +68,12 @@ export async function runSearchRequest(
   }
   if (!query.trim()) return { status: 200, data: { results: [] } };
   const rewrites = Array.isArray(body.rewrites) ? body.rewrites.filter((r): r is string => typeof r === "string") : [];
+  // Validated in the pipeline (normalizeTranslation); here only the type.
+  const translation = typeof body.translation === "string" ? body.translation : undefined;
   const limit = typeof body.limit === "number" ? body.limit : undefined;
   try {
     const { searchLocal } = await import("@/lib/server/search-engine");
-    const { results, phase } = await searchLocal({ query, precision, rewrites, limit }, signal);
+    const { results, phase } = await searchLocal({ query, precision, translation, rewrites, limit }, signal);
     return { status: 200, data: { results, phase } };
   } catch (err) {
     if (signal?.aborted) throw err; // the caller went away: don't spend a Worker call on it

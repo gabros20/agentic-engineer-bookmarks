@@ -12,7 +12,7 @@ import {
 } from "@/lib/bookmark-filters";
 import type { BookmarkPost } from "@/lib/bookmark-types";
 import { parseQueryOperators } from "@/lib/query-operators";
-import { generateQueryRewrites } from "@/lib/server/query-expand";
+import { expandQuery, type QueryExpansion } from "@/lib/server/query-expand";
 import { getWorkerConfig, parseRankedResults, runSearchRequest } from "@/lib/server/search-upstream";
 import { normalizeBookmarkPayload } from "@/lib/xrelay-archive";
 
@@ -147,14 +147,16 @@ function isoDay(date: Date | undefined): string | undefined {
   return date ? date.toISOString().slice(0, 10) : undefined;
 }
 
-/** Rewrites with a hard timeout; [] on any failure (never fails the search). */
-async function rewritesFor(query: string, signal?: AbortSignal): Promise<string[]> {
-  if (query.trim().length < 3 || !process.env.OPENROUTER_API_KEY) return [];
+const NO_EXPANSION: QueryExpansion = { translation: null, rewrites: [] };
+
+/** Translation + rewrites with a hard timeout; empty on any failure (never fails the search). */
+async function expansionFor(query: string, signal?: AbortSignal): Promise<QueryExpansion> {
+  if (query.trim().length < 3 || !process.env.OPENROUTER_API_KEY) return NO_EXPANSION;
   const timeout = AbortSignal.timeout(REWRITE_TIMEOUT_MS);
   try {
-    return await generateQueryRewrites(query, signal ? AbortSignal.any([signal, timeout]) : timeout);
+    return await expandQuery(query, signal ? AbortSignal.any([signal, timeout]) : timeout);
   } catch {
-    return [];
+    return NO_EXPANSION;
   }
 }
 
@@ -220,13 +222,14 @@ export async function searchBookmarks(
     );
   }
 
-  const rewrites = input.precision === "broad" && input.expand !== false ? await rewritesFor(text, ctx.signal) : [];
+  const { translation, rewrites } =
+    input.precision === "broad" && input.expand !== false ? await expansionFor(text, ctx.signal) : NO_EXPANSION;
 
   let ranked: Array<{ id: string; score: number }> | null = null;
   try {
     const { status, data } = await runSearchRequest(
       worker,
-      { query: text, precision: input.precision, rewrites, limit: WORKER_CANDIDATE_LIMIT },
+      { query: text, precision: input.precision, translation: translation ?? undefined, rewrites, limit: WORKER_CANDIDATE_LIMIT },
       ctx.signal,
     );
     ranked = status === 200 ? parseRankedResults(data) : null;

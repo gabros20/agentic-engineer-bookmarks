@@ -10,6 +10,7 @@
     "upload:r2": "node scripts/upload-r2.mjs",
     "backfill:posters": "node scripts/backfill-posters.mjs",
     "eval:search": "node scripts/eval-search.mjs",
+    "eval:bge": "node scripts/eval-bge.mjs",
     "test:search": "node scripts/test-search-core.mjs",
     "test:operators": "node scripts/test-query-operators.mjs",
     "test:chat": "node --no-warnings scripts/test-chat-message.mjs",
@@ -70,6 +71,7 @@
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "drizzle-kit": "^0.31.10",
+    "jiti": "^2.7.0",
     "tailwindcss": "^4.1.17",
     "typescript": "^5.9.3"
   }

@@ -190,6 +190,7 @@ type SearchBody = {
   query?: unknown;
   precision?: unknown;
   rewrites?: unknown;
+  translation?: unknown;
   limit?: unknown;
 };
 
@@ -210,7 +211,13 @@ async function handleSearch(request: Request, env: Env): Promise<Response> {
   const limit = typeof body.limit === "number" ? body.limit : undefined;
   try {
     const loaded = await initData(env);
-    const results = await runSearch(loaded.data, workerAi(env), { query, precision: precision as SearchPrecision, rewrites, limit });
+    const results = await runSearch(loaded.data, workerAi(env), {
+      query,
+      precision: precision as SearchPrecision,
+      translation: typeof body.translation === "string" ? body.translation : undefined,
+      rewrites,
+      limit,
+    });
     // x-data-version lets the sync confirm a fresh publish is actually being served.
     return json({ results, phase: "reranked" }, 200, { ...CORS_HEADERS, "x-data-version": loaded.version });
   } catch (err) {

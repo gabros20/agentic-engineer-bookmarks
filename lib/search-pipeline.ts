@@ -90,6 +90,15 @@ export function stripLoneSurrogates(s: string): string {
   return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
 }
 
+/** The English translation of a non-English query, as sent by a client: a trimmed string of sane
+ *  length that differs from the query, else undefined (never trust the body's shape). */
+export function normalizeTranslation(value: unknown, query: string): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const t = value.trim();
+  if (!t || t.length > 300 || t.toLowerCase() === query.trim().toLowerCase()) return undefined;
+  return t;
+}
+
 /** Static expansions + LLM rewrites: dedupe (trim+lowercase), keep order, cap at 8. */
 export function mergeExpansions(staticExpansions: string[], rewrites: string[]): string[] {
   const seen = new Set<string>();
@@ -143,6 +152,8 @@ async function rerankWindow(
 export type SearchRequest = {
   query: string;
   precision: SearchPrecision;
+  /** English translation of a non-English query (LLM, /api/expand): embedded, and the rerank query. */
+  translation?: string;
   rewrites?: string[];
   limit?: number;
 };
@@ -155,7 +166,10 @@ export async function runSearch(
 ): Promise<Array<{ id: string; score: number }>> {
   const q = request.query.trim();
   if (!q) return [];
-  const rewrites = (request.rewrites ?? []).filter((r) => typeof r === "string" && r.trim().length > 0);
+  const translation = normalizeTranslation(request.translation, q);
+  const rewrites = [translation, ...(request.rewrites ?? [])].filter(
+    (r): r is string => typeof r === "string" && r.trim().length > 0,
+  );
   const limit = request.limit && request.limit > 0 ? Math.floor(request.limit) : DEFAULT_SEARCH_LIMIT;
   const { index, rerankDocs, keywordIndex } = data;
 
@@ -173,7 +187,8 @@ export async function runSearch(
   const bareHandle = request.precision === "exact" && q.split(/\s+/).filter(Boolean).length === 1;
   const finalHybrid = runHybridPipeline(keywordResults, pooledVectorResults, request.precision, index, { bareHandle });
 
-  // 4. Rerank against rewrites[0] (the EN translation for a HU query) when present, else the query.
-  const reranked = await rerankWindow(ai, finalHybrid, rerankDocs, rewrites[0]?.trim() || q);
+  // 4. Rerank against the English translation of a non-English query, else the query's own words
+  //    (NOT a rewrite: reranking an English query against a paraphrase drops exact-title hits).
+  const reranked = await rerankWindow(ai, finalHybrid, rerankDocs, translation ?? q);
   return reranked.slice(0, limit).map((r) => ({ id: r.id, score: r.score }));
 }

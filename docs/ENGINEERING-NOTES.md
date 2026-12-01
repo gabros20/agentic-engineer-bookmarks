@@ -321,3 +321,43 @@ alternative, and it stays the fallback if Vercel Hobby limits ever bind.
 **Next** (plan in `~/.claude/plans/jaunty-wishing-moon.md`): an eval refresh, image and video
 enrichment, entity routing, and handling for "best X" questions.
 
+
+**Production check (1 Dec 2026, after the deploy).** 10 searches in a row through the MCP: all
+ranked, no warnings, no substring fallback.
+
+## 13. Eval refresh + rerank against the translation, not a rewrite (2026-12)
+
+**Eval harness.** `scripts/eval-bge.mjs` used to POST to a Worker's `/search`, which on Workers Free
+fails with 1102. It now runs the live pipeline in-process (`scripts/lib/local-search-engine.mjs`: jiti
+loads `lib/search-pipeline.ts` with the `@/` alias; data from `public/data`; model calls through the
+deployed Worker's `/ai` relay). Nothing has to be started first, and a run takes about 10 s.
+- **Production mode by default.** Broad queries get the same LLM expansion `/api/expand` makes, cached
+  in the committed `scripts/eval-rewrites-cache.json` so reruns are deterministic (the LLM samples
+  differently each call: one Hungarian query flipped between "self-improving" and "self-correcting").
+- **Reference.** The gate compares per class against `scripts/eval-reference.json`; `--accept`
+  promotes a run. The July `eval-baseline-bge.json` (5.6k posts) stays as history.
+- **Handle labels.** Each handle query had 3 hand-picked posts. With 8k posts, newer posts by the same
+  author rightly outrank them, so recall fell to 0.08 while the top 10 was 88% that author. Handle
+  queries now carry `relevant_author`, and their recall is author precision@10.
+- New classes are accepted (`visual`, `video-speech`, `recommend`, `entity-mention`, `hu-en-pair` with
+  a `pair` key → top-10 overlap). The queries follow.
+
+**Bug found by the eval.** The pipeline reranked against `rewrites[0]`, which was meant to be the
+English translation of a Hungarian query. For an English query the LLM skips the translation, so
+`rewrites[0]` was a paraphrase: "What the hell is a loop, anyway?" was reranked as "What is a loop in
+programming", and article-title recall fell from 1.0 to 0.75 in production mode.
+**Fix.** `/api/expand` returns `{ translation, rewrites }` (the translation is null for English). The
+search request carries `translation`; the pipeline embeds it with the rewrites and reranks against it,
+else against the query itself (`normalizeTranslation` in `lib/search-pipeline.ts`). Old clients that
+send only `rewrites` get the raw-query rerank.
+
+| class (production mode) | before fix | after |
+|---|---|---|
+| article-title | 0.75 | 1.0 |
+| paraphrase (MRR) | 0.29 | 0.50 |
+| en-topic | 0.5625 | 0.5625 |
+| hu-topic | 0.6 / 0.4 (LLM sample) | 0.4 |
+| overall recall@10 | 0.72 | 0.72 (MRR 0.57 → 0.64) |
+
+Without any rewrites the same set scores hu-topic 0.3 and paraphrase 0.25: the LLM expansion is worth
+having.

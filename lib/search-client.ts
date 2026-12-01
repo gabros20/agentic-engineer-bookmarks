@@ -60,8 +60,10 @@ export class SearchQuotaError extends Error {
 export type SearchRequest = {
   query: string;
   precision: SearchPrecision;
-  // LLM query rewrites from /api/expand (broad + unlocked only); merged with the Worker's
-  // own static synonym expansions server-side. Empty/omitted is a valid, common case.
+  // LLM query expansion from /api/expand (broad only): the English translation of a non-English
+  // query (the server reranks against it) + rewrites merged with the static synonym expansions.
+  // Empty/omitted is a valid, common case.
+  translation?: string | null;
   rewrites?: string[];
   limit?: number;
   signal?: AbortSignal;
@@ -74,7 +76,7 @@ export type SearchRequest = {
  * AbortError); callers guard on cancellation and degrade to a substring filter otherwise.
  */
 export async function searchViaWorker(request: SearchRequest): Promise<RankedResult[]> {
-  const { query, precision, rewrites, limit, signal } = request;
+  const { query, precision, translation, rewrites, limit, signal } = request;
   // Combine the caller's cancellation signal (query change / unmount) with a timeout, so a
   // hung request can never wedge the UI in "searching…". AbortSignal.any is supported in all
   // browsers this app targets (Next 16 / modern evergreen); the timeout signal is GC'd with
@@ -84,7 +86,7 @@ export async function searchViaWorker(request: SearchRequest): Promise<RankedRes
   const response = await fetch(SEARCH_ENDPOINT, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ query, precision, rewrites, limit }),
+    body: JSON.stringify({ query, precision, translation: translation ?? undefined, rewrites, limit }),
     // Send the Better Auth session cookie so the proxy can authenticate the user (same-origin,
     // but explicit so the intent is clear and it survives any future cross-origin move).
     credentials: "include",
