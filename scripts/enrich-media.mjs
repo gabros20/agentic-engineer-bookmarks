@@ -84,7 +84,7 @@ async function describe(post, dataUrls) {
       body: JSON.stringify({
         model: args.model,
         temperature: 0,
-        max_tokens: 900,
+        max_tokens: 1500, // 900 truncated the JSON of text-heavy screenshots ("unparsable answer")
         response_format: { type: "json_object" },
         reasoning: { enabled: false }, // else thinking models spend max_tokens on reasoning (§14)
         usage: { include: true },
@@ -98,8 +98,10 @@ async function describe(post, dataUrls) {
     }).catch((err) => ({ ok: false, status: 0, text: async () => String(err) }));
     if (res.ok) {
       const data = await res.json();
-      const description = normalizeDescription(data.choices?.[0]?.message?.content ?? "");
-      return { description, cost: data.usage?.cost ?? 0, error: description ? null : "unparsable answer" };
+      const choice = data.choices?.[0];
+      const description = normalizeDescription(choice?.message?.content ?? "");
+      const why = choice?.finish_reason && choice.finish_reason !== "stop" ? ` (finish: ${choice.finish_reason})` : "";
+      return { description, cost: data.usage?.cost ?? 0, error: description ? null : `unparsable answer${why}` };
     }
     const body = await res.text();
     // Account-level stops, not a problem with this post: end the run WITHOUT recording an attempt.

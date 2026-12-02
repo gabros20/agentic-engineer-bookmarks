@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, BadgeCheck, BookOpenText, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, ListTree, Quote, Sparkles, Star, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, BookOpenText, Check, ChevronDown, ChevronLeft, ChevronRight, Image as ImageIcon, Link2, ListTree, Quote, Sparkles, Star, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -188,6 +188,8 @@ export function BookmarkDetail({
                     <DetailMedia media={post.media} scope="main" onOpenMedia={(index) => setViewing({ scope: "main", index })} />
                   </div>
                 ) : null}
+
+                {post.media?.length ? <ImageNotes key={post.id} postId={post.id} label={t("detail.image")} /> : null}
 
                 {post.articleText ? (
                   <section className="mt-7 border-t border-[color:var(--color-hairline)] pt-5">
@@ -410,3 +412,47 @@ function FooterButton({ label, onClick, pressed, children }: { label: string; on
     </motion.button>
   );
 }
+
+type ImageNote = { summary: string; shows?: string[]; visibleText?: string; purpose?: string };
+
+/**
+ * What the post's images show, from the vision-model description (scripts/enrich-media.mjs), fetched
+ * when the post opens. Renders nothing until it arrives, or at all for a post not yet described: the
+ * images above are the content; this is the searchable reading of them, kept quiet and small.
+ */
+function ImageNotes({ postId, label }: { postId: string; label: string }) {
+  const [note, setNote] = useState<ImageNote | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/archive/image/${postId}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { image?: ImageNote | null } | null) => setNote(data?.image ?? null))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [postId]);
+
+  if (!note) return null;
+  return (
+    <section className="mt-5 rounded-2xl p-4 ring-1 ring-[color:var(--color-hairline-soft)]" aria-label={label}>
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-muted)]">
+        <ImageIcon size={12} />
+        {label}
+      </div>
+      <p lang="en" className="mt-2 text-[15px] leading-[1.55] text-[color:var(--color-body)]">
+        {note.summary}
+        {note.purpose ? ` ${note.purpose}` : ""}
+      </p>
+      {note.shows?.length ? (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {note.shows.slice(0, 12).map((name) => (
+            <li key={name} className="rounded-full px-2.5 py-1 text-xs text-[color:var(--color-muted)] ring-1 ring-[color:var(--color-hairline)]">
+              {name}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+

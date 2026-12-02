@@ -90,7 +90,8 @@ export function toSearchHit(post: BookmarkPost): SearchBookmarksResult["results"
   };
 }
 
-function imageDetail(m: MediaInfo) {
+/** The `image` payload (MCP get_bookmark, the post view): what the images show, compact. */
+export function imageDetail(m: MediaInfo) {
   const shows = (m.products_visible ?? []).map((p) => p.name);
   const style = [...(m.ui_type ?? []), ...(m.visual_style ?? [])];
   return {
