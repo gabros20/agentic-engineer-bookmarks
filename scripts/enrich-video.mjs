@@ -28,7 +28,7 @@ import { parseArgs } from "node:util";
 import { STATE_DIR, readRepoEnvLocal } from "./lib/autosync-config.mjs";
 import { VIDEO_PROMPT_VERSION, VIDEO_SYSTEM_PROMPT, guardProducts, normalizeDescription, userContent } from "./lib/media-enrich/schema.mjs";
 import { MAX_ATTEMPTS, acquireLock, isNetworkError, isPaused, loadSidecar, offlineGuard, runInBackgroundClass, saveOnSignal, saveSidecar, waitForMemory } from "./lib/media-enrich/store.mjs";
-import { audioPlaylist, fetchAudio, fetchVideoInfo, frameSource, grabFrames, run, toolPath, speechKind, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
+import { audioPlaylist, fetchAudio, fetchVideoInfo, frameSource, grabFrames, run, toolPath, normalizeSpeechLabels, speechKind, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ARCHIVE_PATH = join(root, "public/data/all-bookmarks.json");
@@ -61,6 +61,8 @@ const posts = JSON.parse(await readFile(ARCHIVE_PATH, "utf8")).tweets;
 if (!args["dry-run"]) acquireLock(SIDECAR_PATH);
 const sidecar = await loadSidecar(SIDECAR_PATH);
 if (!args["dry-run"]) saveOnSignal(SIDECAR_PATH, sidecar);
+// Cheap consistency pass while we hold the lock: older entries' speech labels (see speechKind).
+if (!args["dry-run"] && normalizeSpeechLabels(sidecar.items)) await saveSidecar(SIDECAR_PATH, sidecar);
 const onlyIds = args.ids ? new Set(args.ids.split(",").map((s) => s.trim())) : null;
 
 const isVideo = (p) => (p.media ?? []).some((m) => m.type === "video");

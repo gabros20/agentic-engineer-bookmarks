@@ -162,3 +162,17 @@ export function speechKind(hasTranscript, droppedReason) {
   if (/^low confidence/.test(droppedReason ?? "")) return "talk";
   return "none";
 }
+
+/** Set every video entry's `speech` from speechKind (in place); returns how many changed. */
+export function normalizeSpeechLabels(items) {
+  let changed = 0;
+  for (const e of Object.values(items)) {
+    if (e.kind !== "video" || !e.d) continue;
+    const speech = speechKind(Boolean(e.tr?.chunks?.length), e.trDropped);
+    if (e.d.speech !== speech) {
+      e.d.speech = speech;
+      changed += 1;
+    }
+  }
+  return changed;
+}
