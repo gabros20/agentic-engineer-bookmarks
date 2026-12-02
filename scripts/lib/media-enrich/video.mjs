@@ -130,5 +130,23 @@ export function transcriptChunks(json, chunkSec = 30) {
     current.parts.push(s.text.trim());
   }
   const out = chunks.map((c) => [Math.round(c.start), c.parts.join(" ")]);
-  return { text: out.map(([, t]) => t).join(" "), chunks: out };
+  const confs = sentences.map((s) => s.confidence).filter((c) => typeof c === "number");
+  const conf = confs.length ? Number((confs.reduce((a, b) => a + b, 0) / confs.length).toFixed(3)) : null;
+  const text = out.map(([, t]) => t).join(" ");
+  return { text, chunks: out, conf, words: text ? text.split(/\s+/).length : 0 };
+}
+
+// Below this mean confidence parakeet is guessing: speech in a language it doesn't know (Chinese,
+// Japanese…) comes out as English-sounding nonsense at 0.83–0.86; real speech scores 0.98+ (2026-12).
+export const MIN_TRANSCRIPT_CONF = 0.9;
+// Real speech runs ~100–180 words/min; a few words over a minute is background music or noise.
+export const MIN_WORDS_PER_MIN = 30;
+
+/** Why a transcript isn't real speech (→ dropped), or null when it's usable. */
+export function transcriptProblem(t, durationSec) {
+  if (!t?.chunks?.length) return "empty";
+  if (t.conf !== null && t.conf !== undefined && t.conf < MIN_TRANSCRIPT_CONF) return `low confidence ${t.conf}`;
+  const minutes = Math.max(durationSec, 1) / 60;
+  if (t.words / minutes < MIN_WORDS_PER_MIN) return `${Math.round(t.words / minutes)} words/min`;
+  return null;
 }

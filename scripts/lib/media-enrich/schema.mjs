@@ -32,6 +32,7 @@ export const VIDEO_SYSTEM_PROMPT = [
   "The images are frames from a VIDEO in the post (in order), and you also get an excerpt of what is said in it.",
   "Describe the video as a whole: what is shown and demonstrated across the frames, and what the speaker talks about.",
   'Add the key spoken_topics: 3-8 short phrases for what is SAID ("local LLMs on a Mac", "vibe coding"); [] if there is no speech.',
+  'Add speech: "talk" if someone speaks (narration, a talk, a demo voice-over), "music" if the audio is a song or lyrics over music (the excerpt is lyrics, not about the product), "none" if there is no excerpt.',
   "Use the speech for summary, tool_purpose, problem_solved and keywords too. Output the JSON object only.",
 ].join("\n");
 
@@ -64,6 +65,7 @@ export function normalizeDescription(raw) {
         .map((p) => ({ name: p.name.trim(), evidence: typeof p.evidence === "string" ? p.evidence.trim() : "" }))
     : [];
   out.visible_text = out.visible_text.slice(0, 300);
+  if (["talk", "music", "none"].includes(obj.speech)) out.speech = obj.speech;
   if (!out.summary) return null;
   return out;
 }

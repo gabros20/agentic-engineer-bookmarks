@@ -484,3 +484,14 @@ mostly the eval, not the feature:
 (* earlier label round.) Shipped: `DEFAULT_MEDIA_PARTS = ["lunr", "rerank"]`, accepted as the new
 `eval-reference.json`. The "vector" part (one embedding per description + video transcript chunks) is
 the next experiment; until it ships, transcripts are stored and shown but not searchable.
+
+**Video quality check (2 Dec 2026, 1,265 videos in).** Descriptions: accurate and specific (right
+products, what is demoed). 1,260/1,265 described; 5 deleted; 6 retryable failures. Transcripts: 30% of
+videos have speech, the rest are silent or music. Two transcript problems:
+1. Speech in a language parakeet doesn't know (Chinese, Japanese voice-overs) comes out as English-
+   sounding nonsense. parakeet's sentence confidence separates it: nonsense 0.83–0.86, real speech
+   0.98+, lyrics ~0.92. Transcripts under 0.9 mean confidence are dropped (`transcriptProblem`).
+2. Background music: a few words of a song over a 51 s demo. Under 30 words/min is dropped, and the
+   video description now states `speech: talk | music | none` (it sees frames + the excerpt); "music"
+   drops the transcript. `trDropped` records why.
+`scripts/rescore-transcripts.mjs` re-scored the 381 earlier transcripts locally (no paid calls).

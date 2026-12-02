@@ -40,7 +40,7 @@ import {
 } from "./lib/search-core.mjs";
 import { attachMediaInfo } from "./lib/archive.mjs";
 import { needsWork } from "./lib/media-enrich/store.mjs";
-import { transcriptChunks } from "./lib/media-enrich/video.mjs";
+import { transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createJiti } from "jiti";
@@ -1014,8 +1014,19 @@ test("media store: needsWork redoes on prompt/media change, stops after 3 attemp
 
 test("video: transcriptChunks groups parakeet sentences into ~30 s chunks with rounded start times", () => {
   const json = { sentences: [{ text: " a", start: 0.3 }, { text: " b", start: 12 }, { text: " c", start: 31.4 }, { text: " ", start: 40 }, { text: " d", start: 70 }] };
-  assert.deepEqual(transcriptChunks(json), { text: "a b c d", chunks: [[0, "a b"], [31, "c"], [70, "d"]] });
-  assert.deepEqual(transcriptChunks({}), { text: "", chunks: [] });
+  assert.deepEqual(transcriptChunks(json), { text: "a b c d", chunks: [[0, "a b"], [31, "c"], [70, "d"]], conf: null, words: 4 });
+  assert.deepEqual(transcriptChunks({}), { text: "", chunks: [], conf: null, words: 0 });
+  const scored = transcriptChunks({ sentences: [{ text: "x", start: 0, confidence: 0.8 }, { text: "y", start: 1, confidence: 0.9 }] });
+  assert.equal(scored.conf, 0.85);
+});
+
+test("video: transcriptProblem drops unknown-language nonsense (low confidence) and music (few words per minute)", () => {
+  const talk = { chunks: [[0, "t"]], conf: 0.99, words: 300 };
+  assert.equal(transcriptProblem(talk, 120), null);
+  assert.match(transcriptProblem({ ...talk, conf: 0.84 }, 120), /low confidence/);
+  assert.match(transcriptProblem({ ...talk, words: 4 }, 51), /words\/min/);
+  assert.equal(transcriptProblem({ ...talk, conf: null }, 120), null, "unscored (older) transcripts pass on confidence");
+  assert.equal(transcriptProblem({ chunks: [] }, 10), "empty");
 });
 
 await testAsync("pinVerbatimMatches: a ≥4-word query found verbatim moves to the top; shorter queries and non-matches keep their order", async () => {

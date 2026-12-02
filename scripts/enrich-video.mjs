@@ -28,7 +28,7 @@ import { parseArgs } from "node:util";
 import { STATE_DIR, readRepoEnvLocal } from "./lib/autosync-config.mjs";
 import { VIDEO_PROMPT_VERSION, VIDEO_SYSTEM_PROMPT, guardProducts, normalizeDescription, userContent } from "./lib/media-enrich/schema.mjs";
 import { MAX_ATTEMPTS, acquireLock, isNetworkError, isPaused, loadSidecar, offlineGuard, runInBackgroundClass, saveOnSignal, saveSidecar, waitForMemory } from "./lib/media-enrich/store.mjs";
-import { audioPlaylist, fetchAudio, fetchVideoInfo, frameSource, grabFrames, run, toolPath, transcriptChunks } from "./lib/media-enrich/video.mjs";
+import { audioPlaylist, fetchAudio, fetchVideoInfo, frameSource, grabFrames, run, toolPath, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ARCHIVE_PATH = join(root, "public/data/all-bookmarks.json");
@@ -153,6 +153,12 @@ async function transcribe(batch, outDir) {
     try {
       const json = JSON.parse(await readFile(join(outDir, `${String(b.post.id)}.json`), "utf8"));
       b.transcript = transcriptChunks(json);
+      // Not real speech (unknown language → nonsense, or a few words over music): treat as none.
+      const problem = transcriptProblem(b.transcript, Math.min(b.info.durationSec, MAX_AUDIO_SEC));
+      if (problem) {
+        b.transcript = null;
+        b.transcriptDropped = problem;
+      }
     } catch {
       b.transcript = null; // a failed transcription: describe from frames alone, retry later
       b.transcriptFailed = true;
@@ -262,6 +268,11 @@ for (let i = 0; i < todo.length && !stopped; i += BATCH) {
     if (!b.hasAudio) stats.silent += 1;
     // No speech (silent, or music only: ~45% of videos with sound): the model sometimes "infers"
     // spoken topics from the frames — drop them, nothing was said.
+    // The model heard a song, not a speaker: the "transcript" is lyrics — not what the post is about.
+    if (r.d.speech === "music") {
+      b.transcriptDropped = "music";
+      b.transcript = null;
+    }
     if (!b.transcript?.chunks?.length) r.d.spoken_topics = [];
     stats.audioHours += Math.min(b.info.durationSec, MAX_AUDIO_SEC) / 3600;
     sidecar.items[id] = {
@@ -270,7 +281,8 @@ for (let i = 0; i < todo.length && !stopped; i += BATCH) {
       model: MODEL,
       at,
       d: guardProducts(r.d, b.post),
-      ...(b.transcript?.chunks?.length ? { tr: { dur: Math.round(b.info.durationSec), chunks: b.transcript.chunks } } : {}),
+      ...(b.transcript?.chunks?.length ? { tr: { dur: Math.round(b.info.durationSec), conf: b.transcript.conf, chunks: b.transcript.chunks } } : {}),
+      ...(b.transcriptDropped ? { trDropped: b.transcriptDropped } : {}),
       ...(b.transcriptFailed ? { trError: true } : {}),
     };
     stats.ok += 1;
