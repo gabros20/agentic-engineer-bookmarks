@@ -386,3 +386,28 @@ already warms on page load, but the MCP didn't. Fix: after every authenticated M
 runs `after(warmBookmarkService)`, which loads both (a no-op when warm), so the client's initialize /
 tools/list warms the instance before its first search. Worker `a06cc1c7` deployed with the
 `translation` field; doctor relay check 10/10.
+
+## 14. Media enrichment: which vision model (bake-off, 2026-12)
+
+40 photo posts (20 labeled as visual eval answers + 20 random, fixed seed), one call per post (up to 4
+images + post text, prompt `scripts/lib/media-enrich/schema.mjs` `img-v1`), zero data retention where a
+provider offers it. Scored blind by `scripts/media-bakeoff-score.mjs` on (1) findability: a
+description-only bge-m3 index of the 40, the rank of each eval query's labeled post (23 pairs, noisy
+at ±0.05) and (2) a vision judge (gemini-3-flash-preview, $0.11) grading the anonymized descriptions
+against the images.
+
+| Model | Usable | MRR | top-3 | Accuracy /5 | Specificity /5 | Errors/post | $/1k posts |
+|---|---|---|---|---|---|---|---|
+| **DeepSeek V4.1 Flash** (reasoning off) | 40/40 | 0.57 | 74% | 4.78 | 4.72 | 0.30 | $0.40 |
+| Claude Haiku 5.5 | 40/40 | 0.51 | 57% | 4.80 | 4.85 | 0.35 | $0.55 |
+| GPT-6 Luna | 39/40 | 0.52 | 65% | 4.85 | 4.18 | 0.23 | $0.48 |
+| Qwen 3.7 Flash (reasoning off, no ZDR provider) | 40/40 | 0.49 | 57% | 4.53 | 4.38 | 0.93 | $0.10 |
+| Nemotron 3.5 Super VL (free) | 39/40 | 0.51 | 57% | 4.54 | 4.15 | 0.72 | $0 (10 s) |
+| Gemini 3.1 Flash-Lite | 39/40 | 0.52 | 70% | 4.67 | 3.41 | 0.49 | $1.08 |
+| GLM-5.3 Flash (reasoning mandatory) | 28/40 | 0.41 | 43% | 4.93 | 4.96 | 0.14 | $0.49 |
+
+Pitfall: thinking models (Qwen, DeepSeek, GLM) spend the whole `max_tokens` on reasoning and return an
+empty answer unless `reasoning: { enabled: false }`; GLM's endpoint refuses that. Free models are
+rate-limited upstream (Gemma 4 returned 429 on every call).
+**Decision:** DeepSeek V4.1 Flash, reasoning off, ZDR on, normal (not batch) pricing: about $2.7 for
+the ~6.8k media posts. Qwen 3.7 Flash is the fallback if cost matters more than accuracy.

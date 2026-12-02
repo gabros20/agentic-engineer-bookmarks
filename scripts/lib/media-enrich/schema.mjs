@@ -1,0 +1,81 @@
+// The media description contract (Phase 2): what a vision model writes for a post's images, so the
+// post becomes findable by what it SHOWS (UI type, style, palette, typography, products, visible text)
+// and not only by its tweet text. One call per post, up to MAX_IMAGES images + the post text.
+
+export const MAX_IMAGES = 4;
+export const PROMPT_VERSION = "img-v1";
+
+export const SYSTEM_PROMPT = [
+  "You index images from saved X (Twitter) posts so they can be found by search later.",
+  "The archive is about AI, coding tools, design and product UI. You get the post text and its images.",
+  "Describe what the images SHOW, in English, as JSON only, with these keys:",
+  'summary: 1-2 sentences on what is shown (e.g. "dark analytics dashboard with a sidebar, KPI cards and line charts").',
+  'ui_type: list, e.g. ["dashboard","landing page","mobile app","code editor","terminal","chart","diagram","slide","photo","3d render","icon set","component library"]; [] if not UI.',
+  "layout: short phrase on the layout/composition, or \"\".",
+  'palette: up to 5 dominant colors as plain words ("near-black", "lime green") ; [] for none.',
+  'typography: fonts or type style you can identify ("geometric sans", "serif display", "monospace") ; [] if none.',
+  'visual_style: e.g. ["minimal","dark mode","glassmorphism","brutalist","skeuomorphic","3d","illustration","retro"].',
+  'design_patterns: notable UI patterns ("command palette","bento grid","sidebar nav","kanban").',
+  "products_visible: [{name, evidence}] for products/brands/tools you can SEE (logo, name on screen); evidence = where. Never guess a brand.",
+  "tool_purpose: if it shows a tool/app: what it does, else \"\".",
+  "problem_solved: what problem that tool solves for its user, else \"\".",
+  "visible_text: the most important text visible in the images (titles, headings, UI labels, code identifiers), max 300 chars.",
+  "keywords: 5-15 search keywords someone would type to find this post by its images.",
+  "Be concrete and factual; do not describe what is not visible. Output the JSON object only.",
+].join("\n");
+
+const LIST_KEYS = ["ui_type", "palette", "typography", "visual_style", "design_patterns", "keywords"];
+const TEXT_KEYS = ["summary", "layout", "tool_purpose", "problem_solved", "visible_text"];
+
+/** Parse + normalize a model's answer; null if it isn't a usable description. */
+export function normalizeDescription(raw) {
+  let obj = raw;
+  if (typeof raw === "string") {
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+    if (start < 0 || end <= start) return null;
+    try {
+      obj = JSON.parse(raw.slice(start, end + 1));
+    } catch {
+      return null;
+    }
+  }
+  if (!obj || typeof obj !== "object") return null;
+  const out = {};
+  for (const k of TEXT_KEYS) out[k] = typeof obj[k] === "string" ? obj[k].trim() : "";
+  for (const k of LIST_KEYS) {
+    out[k] = Array.isArray(obj[k]) ? obj[k].filter((v) => typeof v === "string" && v.trim()).map((v) => v.trim()) : [];
+  }
+  out.products_visible = Array.isArray(obj.products_visible)
+    ? obj.products_visible
+        .map((p) => (typeof p === "string" ? { name: p, evidence: "" } : p))
+        .filter((p) => p && typeof p.name === "string" && p.name.trim())
+        .map((p) => ({ name: p.name.trim(), evidence: typeof p.evidence === "string" ? p.evidence.trim() : "" }))
+    : [];
+  out.visible_text = out.visible_text.slice(0, 300);
+  if (!out.summary) return null;
+  return out;
+}
+
+/** pbs.twimg.com photo url → the "medium" rendition (≤1200 px long edge). */
+export function mediumUrl(url) {
+  const m = /^(https:\/\/pbs\.twimg\.com\/media\/[^.?]+)\.(jpg|jpeg|png|webp)/i.exec(url);
+  return m ? `${m[1]}?format=${m[2].toLowerCase() === "jpeg" ? "jpg" : m[2].toLowerCase()}&name=medium` : url;
+}
+
+/** The post images to describe: photos (and video/GIF thumbnails as a fallback), at most MAX_IMAGES. */
+export function imagesOf(post) {
+  const media = post.media ?? [];
+  const photos = media.filter((m) => m.type === "photo" && m.url).map((m) => mediumUrl(m.url));
+  const thumbs = media.filter((m) => m.type !== "photo" && m.thumbnail).map((m) => m.thumbnail);
+  return [...photos, ...thumbs].slice(0, MAX_IMAGES);
+}
+
+/** The user message: post text + images (as data URLs: not every provider fetches remote URLs). */
+export function userContent(post, dataUrls) {
+  const text = [post.article?.title ? `Article title: ${post.article.title}` : "", `Post by @${post.author?.handle ?? "?"}: ${post.text ?? ""}`]
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 1500);
+  return [{ type: "text", text }, ...dataUrls.map((url) => ({ type: "image_url", image_url: { url } }))];
+}
