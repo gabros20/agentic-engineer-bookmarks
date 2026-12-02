@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { acquireLock, isPaused, loadSidecar, runInBackgroundClass, saveOnSignal, saveSidecar, waitForMemory } from "./lib/media-enrich/store.mjs";
-import { fetchAudio, fetchVideoInfo, run, toolPath, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
+import { fetchAudio, fetchVideoInfo, run, speechKind, toolPath, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const SIDECAR_PATH = join(root, "public/data/media-enrich.json");
@@ -26,6 +26,19 @@ runInBackgroundClass();
 if (!args["dry-run"]) acquireLock(SIDECAR_PATH);
 const sidecar = await loadSidecar(SIDECAR_PATH);
 if (!args["dry-run"]) saveOnSignal(SIDECAR_PATH, sidecar);
+
+// The `speech` label from the transcript outcome (videos described before speechKind existed).
+let relabeled = 0;
+for (const e of Object.values(sidecar.items)) {
+  if (e.kind !== "video" || !e.d) continue;
+  const speech = speechKind(Boolean(e.tr?.chunks?.length), e.trDropped);
+  if (e.d.speech !== speech) {
+    e.d.speech = speech;
+    relabeled += 1;
+  }
+}
+console.log(`speech labels fixed: ${relabeled}`);
+if (relabeled && !args["dry-run"]) await saveSidecar(SIDECAR_PATH, sidecar);
 
 const todo = Object.entries(sidecar.items).filter(([, e]) => e.tr?.chunks?.length && e.tr.conf === undefined);
 console.log(`transcripts to score: ${todo.length}`);

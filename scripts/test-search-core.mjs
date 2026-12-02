@@ -40,7 +40,7 @@ import {
 } from "./lib/search-core.mjs";
 import { attachMediaInfo } from "./lib/archive.mjs";
 import { needsWork } from "./lib/media-enrich/store.mjs";
-import { transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
+import { speechKind, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createJiti } from "jiti";
@@ -1041,6 +1041,15 @@ await testAsync("pinVerbatimMatches: a ≥4-word query found verbatim moves to t
   assert.deepEqual(pinVerbatimMatches(results, docs, "a skill for agents that writes tests").map((r) => r.id), ["a", "b", "c"]);
   // word-boundary: "skill for your ai agentic" must not match "...ai agent"
   assert.deepEqual(pinVerbatimMatches(results, docs, "the right skill for your ai agen").map((r) => r.id), ["a", "b", "c"]);
+});
+
+test("video: speechKind comes from the transcript outcome, not the model's guess", () => {
+  assert.equal(speechKind(true, undefined), "talk");
+  assert.equal(speechKind(false, "music"), "music");
+  assert.equal(speechKind(false, "low confidence 0.78"), "talk");
+  assert.equal(speechKind(false, "empty"), "none");
+  assert.equal(speechKind(false, "9 words/min"), "none");
+  assert.equal(speechKind(false, undefined), "none");
 });
 
 // ---- summary ---------------------------------------------------------------

@@ -150,3 +150,15 @@ export function transcriptProblem(t, durationSec) {
   if (t.words / minutes < MIN_WORDS_PER_MIN) return `${Math.round(t.words / minutes)} words/min`;
   return null;
 }
+
+/**
+ * The `speech` label from what we know, not from the model (it said "talk" for 38 of 43 videos with
+ * no speech at all, 2026-12): a kept transcript = talk; dropped as music = music; dropped for low
+ * confidence = talk in a language parakeet doesn't know; anything else = none.
+ */
+export function speechKind(hasTranscript, droppedReason) {
+  if (hasTranscript) return "talk";
+  if (droppedReason === "music") return "music";
+  if (/^low confidence/.test(droppedReason ?? "")) return "talk";
+  return "none";
+}

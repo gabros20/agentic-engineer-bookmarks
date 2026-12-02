@@ -28,7 +28,7 @@ import { parseArgs } from "node:util";
 import { STATE_DIR, readRepoEnvLocal } from "./lib/autosync-config.mjs";
 import { VIDEO_PROMPT_VERSION, VIDEO_SYSTEM_PROMPT, guardProducts, normalizeDescription, userContent } from "./lib/media-enrich/schema.mjs";
 import { MAX_ATTEMPTS, acquireLock, isNetworkError, isPaused, loadSidecar, offlineGuard, runInBackgroundClass, saveOnSignal, saveSidecar, waitForMemory } from "./lib/media-enrich/store.mjs";
-import { audioPlaylist, fetchAudio, fetchVideoInfo, frameSource, grabFrames, run, toolPath, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
+import { audioPlaylist, fetchAudio, fetchVideoInfo, frameSource, grabFrames, run, toolPath, speechKind, transcriptChunks, transcriptProblem } from "./lib/media-enrich/video.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ARCHIVE_PATH = join(root, "public/data/all-bookmarks.json");
@@ -274,6 +274,7 @@ for (let i = 0; i < todo.length && !stopped; i += BATCH) {
       b.transcript = null;
     }
     if (!b.transcript?.chunks?.length) r.d.spoken_topics = [];
+    r.d.speech = speechKind(Boolean(b.transcript?.chunks?.length), b.transcriptDropped);
     stats.audioHours += Math.min(b.info.durationSec, MAX_AUDIO_SEC) / 3600;
     sidecar.items[id] = {
       v: VIDEO_PROMPT_VERSION,
