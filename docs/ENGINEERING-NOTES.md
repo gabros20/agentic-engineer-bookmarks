@@ -450,3 +450,12 @@ now OFF: the builders don't join descriptions; the sidecar is still built, publi
 `image`, the post view). Rebuilt without media → gate PASS. Next: tune before re-enabling (weight
 the media vector below the post's own, lower the lunr boosts, rerank excerpt only, or only for posts
 with little text), each eval-gated; re-label the visual class with image-aware judging.
+
+**Gentle on the laptop (2 Dec 2026).** The machine froze while the backfill, index builds and the
+usual apps ran together: swap at 8.0/9.2 GB, no thermal or power limit (AC, Low Power Mode off, no
+throttling recorded), and parakeet-mlx's long GPU bursts competing with WindowServer. Now: both runners
+put themselves in macOS's background class (`taskpolicy -b` + nice 19, inherited by ffmpeg and
+parakeet-mlx), parakeet runs 6 files at a time with `--local-attention`, audio is capped at 30 min,
+concurrency is 6 fetchers / 4 describers (images: 4), each video batch waits while free memory
+(`kern.memorystatus_level`) < 20% and stops after 10 min of that, the hourly backlog tick skips
+below 30%, and the launchd plist sets `ProcessType Background` (next `autosync -- install`).

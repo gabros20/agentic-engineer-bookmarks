@@ -176,8 +176,10 @@ function trimLaunchdLogs() {
 async function mediaBacklogTick() {
   if (config.mediaBacklogTicks === false) return;
   const say = (m) => console.log(`[auto-sync ${new Date().toISOString()}] media backlog: ${m}`);
-  const { isPaused } = await import("./lib/media-enrich/store.mjs");
+  const { isPaused, memoryLevel } = await import("./lib/media-enrich/store.mjs");
   if (isPaused()) return say("paused — skipped");
+  const memory = memoryLevel();
+  if (memory !== null && memory < 30) return say(`memory is tight (${memory}% free) — skipped, the machine is busy`);
   const power = spawnSync("/usr/bin/pmset", ["-g", "batt"], { encoding: "utf8" }).stdout ?? "";
   if (!power.includes("AC Power")) return say("on battery — skipped");
   try {

@@ -108,6 +108,7 @@ ${ticks}
   </dict>
   <key>LowPriorityIO</key><true/>
   <key>Nice</key><integer>5</integer>
+  <key>ProcessType</key><string>Background</string>
   <key>StandardOutPath</key><string>${xmlEscape(join(LOG_DIR, "launchd.out.log"))}</string>
   <key>StandardErrorPath</key><string>${xmlEscape(join(LOG_DIR, "launchd.err.log"))}</string>
 </dict>

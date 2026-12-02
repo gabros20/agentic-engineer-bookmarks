@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { STATE_DIR, readRepoEnvLocal } from "./lib/autosync-config.mjs";
 import { VIDEO_PROMPT_VERSION, VIDEO_SYSTEM_PROMPT, guardProducts, normalizeDescription, userContent } from "./lib/media-enrich/schema.mjs";
-import { MAX_ATTEMPTS, acquireLock, isNetworkError, isPaused, loadSidecar, offlineGuard, saveOnSignal, saveSidecar } from "./lib/media-enrich/store.mjs";
+import { MAX_ATTEMPTS, acquireLock, isNetworkError, isPaused, loadSidecar, offlineGuard, runInBackgroundClass, saveOnSignal, saveSidecar, waitForMemory } from "./lib/media-enrich/store.mjs";
 import { audioPlaylist, fetchAudio, fetchVideoInfo, frameSource, grabFrames, run, toolPath, transcriptChunks } from "./lib/media-enrich/video.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -36,16 +36,19 @@ const SIDECAR_PATH = join(root, "public/data/media-enrich.json");
 const USAGE_LOG = join(STATE_DIR, "media-enrich-usage.jsonl");
 const MODEL = "deepseek/deepseek-v4.1-flash-1017";
 const FRAMES = 3;
-const MAX_AUDIO_SEC = 45 * 60; // a 3-hour livestream isn't worth 3 hours of audio: the first 45 min
+const MAX_AUDIO_SEC = 30 * 60; // a 3-hour livestream isn't worth 3 hours of audio: the first 30 min
 const TRANSCRIPT_EXCERPT_CHARS = 2500; // what the vision call reads; the full transcript is stored
 const BATCH = 24;
+// Gentle on the laptop it runs on: parakeet-mlx gets a few files per run (short GPU bursts, so the
+// window server isn't starved) with local attention (bounded memory on long talks).
+const TRANSCRIBE_CHUNK = 6;
 
 const { values: args } = parseArgs({
   options: {
     limit: { type: "string" },
     "max-cost": { type: "string", default: "1" },
-    fetchers: { type: "string", default: "16" },
-    describers: { type: "string", default: "8" },
+    fetchers: { type: "string", default: "6" },
+    describers: { type: "string", default: "4" },
     ids: { type: "string" },
     minutes: { type: "string" }, // time budget: no new batch after this many minutes
     "dry-run": { type: "boolean", default: false },
@@ -53,6 +56,7 @@ const { values: args } = parseArgs({
   },
 });
 
+runInBackgroundClass(); // first: ffmpeg + parakeet-mlx inherit it (efficiency cores, low-priority I/O)
 const posts = JSON.parse(await readFile(ARCHIVE_PATH, "utf8")).tweets;
 if (!args["dry-run"]) acquireLock(SIDECAR_PATH);
 const sidecar = await loadSidecar(SIDECAR_PATH);
@@ -136,8 +140,14 @@ async function prepare(post) {
 async function transcribe(batch, outDir) {
   const wavs = batch.filter((b) => b.wav).map((b) => b.wav);
   if (!wavs.length) return;
-  const res = await run(PARAKEET, [...wavs, "--output-format", "json", "--output-dir", outDir], 60 * 60_000);
-  if (res.code !== 0) console.log(`  parakeet-mlx exit ${res.code}: ${res.stderr.trim().split("\n").at(-1)}`);
+  for (let i = 0; i < wavs.length; i += TRANSCRIBE_CHUNK) {
+    const res = await run(
+      PARAKEET,
+      [...wavs.slice(i, i + TRANSCRIBE_CHUNK), "--local-attention", "--output-format", "json", "--output-dir", outDir],
+      60 * 60_000,
+    );
+    if (res.code !== 0) console.log(`  parakeet-mlx exit ${res.code}: ${res.stderr.trim().split("\n").at(-1)}`);
+  }
   for (const b of batch) {
     if (!b.wav) continue;
     try {
@@ -210,6 +220,7 @@ for (let i = 0; i < todo.length && !stopped; i += BATCH) {
   if (spent >= maxCost) stopped = `cost cap $${maxCost} reached`;
   else if (isPaused()) stopped = "paused";
   else if (Date.now() > deadline) stopped = `time budget ${args.minutes} min used`;
+  else if (!(await waitForMemory(20, 10, (m) => console.log(`  ${m}`)))) stopped = "memory stayed tight for 10 min";
   if (stopped) break;
   nextBatch = i + BATCH < todo.length ? prepareBatch(i + BATCH) : null;
   const trDir = join(work, `tr-${i}`);

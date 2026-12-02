@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { STATE_DIR, readRepoEnvLocal } from "./lib/autosync-config.mjs";
 import { PROMPT_VERSION, SYSTEM_PROMPT, guardProducts, imagesOf, normalizeDescription, userContent } from "./lib/media-enrich/schema.mjs";
-import { acquireLock, isNetworkError, isPaused, loadSidecar, mediaHash, needsWork, offlineGuard, saveOnSignal, saveSidecar } from "./lib/media-enrich/store.mjs";
+import { acquireLock, isNetworkError, isPaused, loadSidecar, mediaHash, needsWork, offlineGuard, runInBackgroundClass, saveOnSignal, saveSidecar } from "./lib/media-enrich/store.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ARCHIVE_PATH = join(root, "public/data/all-bookmarks.json");
@@ -35,7 +35,7 @@ const { values: args } = parseArgs({
   options: {
     limit: { type: "string" },
     "max-cost": { type: "string", default: "1" },
-    concurrency: { type: "string", default: "8" },
+    concurrency: { type: "string", default: "4" },
     model: { type: "string", default: DEFAULT_MODEL },
     ids: { type: "string" },
     minutes: { type: "string" }, // time budget: no new posts after this many minutes
@@ -44,6 +44,7 @@ const { values: args } = parseArgs({
   },
 });
 
+runInBackgroundClass(); // a polite background job: efficiency cores, low-priority I/O
 const posts = JSON.parse(await readFile(ARCHIVE_PATH, "utf8")).tweets;
 if (!args["dry-run"]) acquireLock(SIDECAR_PATH); // before loading: we rewrite the file from memory
 const sidecar = await loadSidecar(SIDECAR_PATH);

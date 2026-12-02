@@ -11,7 +11,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { spawnSync } from "node:child_process";
+import { homedir, setPriority as osSetPriority } from "node:os";
 import { join } from "node:path";
 
 export const SIDECAR_SCHEMA = "media-enrich/1";
@@ -124,4 +125,47 @@ export function saveOnSignal(path, sidecar) {
   process.once("SIGINT", handler);
   process.once("SIGTERM", handler);
   process.once("SIGHUP", handler);
+}
+
+// ── be a polite background job (the backfill runs on the laptop you're using) ──
+
+/**
+ * Put this process (and every child it spawns afterwards: ffmpeg, parakeet-mlx) into macOS's
+ * background class: efficiency cores, throttled disk I/O, lowest scheduling priority. Foreground
+ * apps win any contention, so the machine stays usable. No-op off macOS.
+ */
+export function runInBackgroundClass() {
+  if (process.platform !== "darwin") return;
+  spawnSync("/usr/sbin/taskpolicy", ["-b", "-p", String(process.pid)]);
+  try {
+    osSetPriority(19);
+  } catch {
+    /* not allowed: fine */
+  }
+}
+
+/** Percent of memory macOS considers available (kern.memorystatus_level), or null. */
+export function memoryLevel() {
+  if (process.platform !== "darwin") return null;
+  const out = spawnSync("/usr/sbin/sysctl", ["-n", "kern.memorystatus_level"], { encoding: "utf8" }).stdout;
+  const n = Number(out?.trim());
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Before a heavy step: wait while free memory is below `minPercent` (you're using the machine hard,
+ * or it is swapping). Gives up after `maxWaitMin` → returns false, and the caller stops the run
+ * cleanly (resumed by the next tick). Returns true when there's headroom.
+ */
+export async function waitForMemory(minPercent = 20, maxWaitMin = 10, say = () => {}) {
+  const until = Date.now() + maxWaitMin * 60_000;
+  let told = false;
+  for (;;) {
+    const level = memoryLevel();
+    if (level === null || level >= minPercent) return true;
+    if (Date.now() > until) return false;
+    if (!told) say(`memory is tight (${level}% free) — waiting before the next batch`);
+    told = true;
+    await new Promise((r) => setTimeout(r, 30_000));
+  }
 }
