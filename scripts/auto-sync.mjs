@@ -97,6 +97,7 @@ const R2_ASSETS = [
   "lunr-index.json",
   "all-bookmarks.json",
   "search-index-bge.json",
+  "media-enrich.json",
 ];
 const MIN = 60_000;
 const DAY = 86_400_000;
@@ -596,6 +597,23 @@ async function main() {
   await step("backfill X Article bodies", () => run(node, ["scripts/backfill-articles.mjs"], { timeoutMs: 20 * MIN, env }), {
     fatal: false, // a flaky article is retried next run; don't block today's new bookmarks
   });
+  // Describe the images of new posts (newest first) + a chunk of the backlog, so they're searchable by
+  // what they show. Paid (OpenRouter, ~$0.0004/post), so capped per run by count and dollars.
+  // Best-effort: out of credits or a model outage never blocks today's new bookmarks.
+  const mediaPerRun = Number(config.mediaEnrichPerRun ?? 300);
+  if (mediaPerRun > 0) {
+    const res = await step(
+      `describe images (≤${mediaPerRun} posts)`,
+      () => run(node, ["scripts/enrich-media.mjs", "--limit", String(mediaPerRun), "--max-cost", String(config.mediaEnrichMaxCost ?? 0.5), "--quiet"], { timeoutMs: 20 * MIN, env }),
+      { fatal: false },
+    );
+    const m = res?.output?.match(/done: (\d+) described, (\d+) failed, (\d+) unavailable, \$([\d.]+).*?; (\d+) still pending/);
+    if (m) {
+      record.media = { described: Number(m[1]), failed: Number(m[2]), unavailable: Number(m[3]), cost: Number(m[4]), pending: Number(m[5]) };
+      log(`images: ${m[1]} described ($${m[4]}), ${m[5]} still pending`);
+    }
+  }
+
   // Resumable (progress flushed atomically), so one in-run retry rides out a transient Workers AI burst.
   await step("sync-bge (embed new posts + rebuild search artifacts)", () =>
     withRetry("sync-bge", 2, 60_000, () => run(node, ["scripts/sync-bge.mjs"], { timeoutMs: 30 * MIN, env })),

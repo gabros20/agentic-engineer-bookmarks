@@ -1,3 +1,4 @@
+import type { MediaInfo } from "@/lib/media-text";
 import type { BookmarkPost } from "@/lib/bookmark-types";
 import type { GetBookmarkResult, SearchBookmarksInput, SearchBookmarksResult } from "@/lib/chat-tools";
 import type { QueryOperators } from "@/lib/query-operators";
@@ -85,6 +86,19 @@ export function toSearchHit(post: BookmarkPost): SearchBookmarksResult["results"
     createdAt: post.createdAtISO ?? post.createdAt,
     likes: post.metrics?.likes,
     bookmarks: post.metrics?.bookmarks,
+    ...(post.mediaInfo?.summary ? { image: post.mediaInfo.summary.slice(0, 200) } : {}),
+  };
+}
+
+function imageDetail(m: MediaInfo) {
+  const shows = (m.products_visible ?? []).map((p) => p.name);
+  const style = [...(m.ui_type ?? []), ...(m.visual_style ?? [])];
+  return {
+    summary: m.summary,
+    ...(shows.length ? { shows } : {}),
+    ...(m.visible_text ? { visibleText: m.visible_text } : {}),
+    ...(m.tool_purpose ? { purpose: m.tool_purpose } : {}),
+    ...(style.length ? { style } : {}),
   };
 }
 
@@ -98,6 +112,7 @@ export function toBookmarkDetail(post: BookmarkPost): NonNullable<GetBookmarkRes
     articleTitle: post.articleTitle,
     articleText: post.articleText,
     ...(post.thread?.length ? { thread: post.thread.map((p) => p.text ?? "") } : {}),
+    ...(post.mediaInfo ? { image: imageDetail(post.mediaInfo) } : {}),
     url: postUrl(post),
     createdAt: post.createdAtISO ?? post.createdAt,
     metrics: post.metrics,

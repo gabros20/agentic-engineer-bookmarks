@@ -31,10 +31,17 @@ import {
   mergeHybridResults,
   minMaxNormalize,
   multiVectorSearch,
+  mediaExcerpt,
+  mediaOcrText,
+  mediaText,
   rerankResults,
   threadText,
   vectorSearch,
 } from "./lib/search-core.mjs";
+import { attachMediaInfo } from "./lib/archive.mjs";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { createJiti } from "jiti";
 
 let pass = 0;
 let fail = 0;
@@ -920,6 +927,72 @@ test("F2 drift guard: buildRerankDocText output respects the char caps extracted
     !docText.includes("A".repeat(excerptChars + 1)),
     "articleText should be truncated to ARTICLE_EXCERPT_CHARS before the overall doc-text cap",
   );
+});
+
+
+// ---- media descriptions (Phase 2: media-enrich.json sidecar) ------------------------------
+
+const MEDIA_FIXTURE = {
+  summary: "Dark analytics dashboard with KPI cards and a line chart.",
+  ui_type: ["dashboard"],
+  layout: "sidebar left, cards top",
+  palette: ["near-black", "lime green"],
+  typography: ["geometric sans"],
+  visual_style: ["minimal", "dark mode"],
+  design_patterns: ["bento grid"],
+  products_visible: [{ name: "BullMQ", evidence: "title" }],
+  tool_purpose: "monitor job queues",
+  problem_solved: "see failed jobs at a glance",
+  visible_text: "Workbench — Queues — 12 failed",
+  keywords: ["queue dashboard", "bullmq ui"],
+};
+
+test("F2 drift guard: MEDIA_EXCERPT_CHARS matches between lib/rerank.ts and search-core.mjs", () => {
+  const ts = extractConst(readSrc("lib/rerank.ts"), "MEDIA_EXCERPT_CHARS");
+  const mjs = extractConst(readSrc("scripts/lib/search-core.mjs"), "MEDIA_EXCERPT_CHARS");
+  assert.equal(mjs, ts, "search-core.mjs's MEDIA_EXCERPT_CHARS has drifted from lib/rerank.ts");
+});
+
+await testAsync("F2 drift guard: mediaText / mediaOcrText / mediaExcerpt give the same output as lib/media-text.ts", async () => {
+  const jiti = createJiti(import.meta.url, { alias: { "@": repoRoot } });
+  const ts = await jiti.import(join(repoRoot, "lib/media-text.ts"));
+  for (const post of [{}, { mediaInfo: MEDIA_FIXTURE }, { mediaInfo: { ...MEDIA_FIXTURE, palette: [], products_visible: [] } }]) {
+    assert.equal(mediaText(post), ts.mediaText(post));
+    assert.equal(mediaOcrText(post), ts.mediaOcrText(post));
+    assert.equal(mediaExcerpt(post), ts.mediaExcerpt(post));
+  }
+  assert.match(mediaText({ mediaInfo: MEDIA_FIXTURE }), /dashboard[\s\S]*colors: near-black, lime green[\s\S]*BullMQ/);
+});
+
+test("media: the keyword index finds a post by what its image shows (media field) and its visible text (media_ocr)", () => {
+  const posts = [
+    { id: "a", text: "shipped this today", author: { name: "A", screenName: "a" }, mediaInfo: MEDIA_FIXTURE },
+    { id: "b", text: "a post about dashboards in general", author: { name: "B", screenName: "b" } },
+  ];
+  const index = buildKeywordIndex(posts);
+  assert.equal(keywordSearch(index, "bento grid")[0]?.id, "a");
+  assert.equal(keywordSearch(index, "workbench")[0]?.id, "a");
+});
+
+test("media: buildRerankDocText adds a capped [image: …] excerpt only when the post is described", () => {
+  const cap = extractConst(readSrc("lib/rerank.ts"), "MEDIA_EXCERPT_CHARS");
+  const base = { text: "shipped this today", author: { name: "A", screenName: "a" } };
+  assert.ok(!buildRerankDocText(base).includes("[image:"));
+  const long = { ...MEDIA_FIXTURE, summary: "S".repeat(cap + 200) };
+  const doc = buildRerankDocText({ ...base, mediaInfo: long });
+  assert.ok(doc.includes("[image: S"));
+  assert.ok(!doc.includes("S".repeat(cap + 1)), "media excerpt must be capped at MEDIA_EXCERPT_CHARS");
+});
+
+test("media: attachMediaInfo joins described entries only, and tolerates a missing sidecar", () => {
+  const dir = mkdtempSync(join(tmpdir(), "media-enrich-"));
+  const path = join(dir, "media-enrich.json");
+  writeFileSync(path, JSON.stringify({ schema: "media-enrich/1", items: { a: { v: "img-v1", d: MEDIA_FIXTURE }, b: { v: "img-v1", error: "x", attempts: 1 } } }));
+  const posts = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  assert.equal(attachMediaInfo(posts, path), 1);
+  assert.equal(posts[0].mediaInfo.summary, MEDIA_FIXTURE.summary);
+  assert.equal(posts[1].mediaInfo, undefined);
+  assert.equal(attachMediaInfo([{ id: "a" }], join(dir, "missing.json")), 0);
 });
 
 // ---- summary ---------------------------------------------------------------

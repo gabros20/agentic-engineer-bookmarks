@@ -1,3 +1,5 @@
+import type { MediaInfo } from "@/lib/media-text";
+
 export type BookmarkPayload = {
   ok: boolean;
   schema_version: string;
@@ -57,6 +59,9 @@ export type BookmarkPost = {
    * is none (or it was not looked up yet).
    */
   thread?: BookmarkPost[];
+  /** What the post's images show (vision-model description from the media-enrich.json sidecar,
+   *  joined in at index-build / server load time). Absent until the post has been described. */
+  mediaInfo?: MediaInfo;
   quotedTweet?: {
     id?: string;
     text?: string;

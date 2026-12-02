@@ -63,9 +63,14 @@ export function mediumUrl(url) {
   return m ? `${m[1]}?format=${m[2].toLowerCase() === "jpeg" ? "jpg" : m[2].toLowerCase()}&name=medium` : url;
 }
 
-/** The post images to describe: photos (and video/GIF thumbnails as a fallback), at most MAX_IMAGES. */
+// Below this on BOTH sides an image is an icon/avatar-sized crop: not worth a description.
+const MIN_IMAGE_PX = 200;
+const bigEnough = (m) => !(m.width && m.height && m.width < MIN_IMAGE_PX && m.height < MIN_IMAGE_PX);
+
+/** The post images to describe: photos (and video/GIF thumbnails as a fallback), at most MAX_IMAGES.
+ *  A video's thumbnail is one frame: the video stage (keyframes + transcript) supersedes it later. */
 export function imagesOf(post) {
-  const media = post.media ?? [];
+  const media = (post.media ?? []).filter(bigEnough);
   const photos = media.filter((m) => m.type === "photo" && m.url).map((m) => mediumUrl(m.url));
   const thumbs = media.filter((m) => m.type !== "photo" && m.thumbnail).map((m) => m.thumbnail);
   return [...photos, ...thumbs].slice(0, MAX_IMAGES);
@@ -78,4 +83,26 @@ export function userContent(post, dataUrls) {
     .join("\n")
     .slice(0, 1500);
   return [{ type: "text", text }, ...dataUrls.map((url) => ({ type: "image_url", image_url: { url } }))];
+}
+
+/**
+ * Brand guard: drop a product the model only GUESSED. A product whose evidence hedges ("likely",
+ * "resembles", "looks like", "style of"...) is kept only if its name also appears in text we can check
+ * (the model's OCR, the post / article / quoted text, the post's links). Guesses move to
+ * products_unverified, which isn't indexed. Products the model says it saw (logo, name on screen) stay.
+ */
+export function guardProducts(description, post) {
+  const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const haystack = norm(
+    [description.visible_text, description.summary, post.text, post.article?.title, post.quoted?.text, ...(post.urls ?? [])].join(" "),
+  );
+  const hedged = /likely|possibly|probably|resembl|looks like|appears to be|seems|similar|style of|reminiscent|guess|might|maybe|could be|inferred/i;
+  const verified = [];
+  const unverified = [];
+  for (const p of description.products_visible) {
+    const key = norm(p.name);
+    if (!hedged.test(p.evidence) || (key.length >= 2 && haystack.includes(key))) verified.push(p);
+    else unverified.push(p);
+  }
+  return { ...description, products_visible: verified, products_unverified: unverified };
 }

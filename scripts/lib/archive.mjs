@@ -5,6 +5,8 @@
 //   - xrelay ArchiveFile:   { schema, source, generatedAt, count, tweets: [...] }
 //   - legacy twitter-cli:   { ok, schema_version, metadata, data: [...] }
 
+import { readFileSync } from "node:fs";
+
 // ── xrelay ArchiveTweet -> app BookmarkPost (render/search shape) ─────────────
 
 function mediaTypeIn(type) {
@@ -62,6 +64,29 @@ export function normalizeBookmarkPayload(payload) {
   if (Array.isArray(payload.tweets)) return payload.tweets.map(archiveTweetToBookmark);
   if (Array.isArray(payload.data)) return payload.data;
   return [];
+}
+
+/**
+ * Join the media enrichment sidecar (public/data/media-enrich.json, scripts/enrich-media.mjs) onto
+ * normalized posts as `post.mediaInfo` (in place; returns the count joined). Only described entries
+ * count; an absent or unreadable sidecar joins nothing (index builds never fail on it).
+ */
+export function attachMediaInfo(posts, sidecarPath) {
+  let sidecar;
+  try {
+    sidecar = JSON.parse(readFileSync(sidecarPath, "utf8"));
+  } catch {
+    return 0;
+  }
+  let joined = 0;
+  for (const post of posts) {
+    const d = sidecar.items?.[post.id]?.d;
+    if (d) {
+      post.mediaInfo = d;
+      joined += 1;
+    }
+  }
+  return joined;
 }
 
 // ── app BookmarkPost -> xrelay ArchiveTweet (one-time legacy migration) ───────

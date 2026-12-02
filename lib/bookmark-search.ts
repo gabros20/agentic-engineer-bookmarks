@@ -1,5 +1,6 @@
 import lunr from "lunr";
 import type { BookmarkPost } from "@/lib/bookmark-types";
+import { mediaOcrText, mediaText } from "@/lib/media-text";
 import { threadText } from "@/lib/thread-text";
 
 // Task 14 single-sourcing: searchText used to be re-declared here, drifted from
@@ -104,6 +105,10 @@ export function buildKeywordIndex(posts: BookmarkPost[]) {
     this.field("article", { boost: 3 });
     this.field("quoted", { boost: 2 });
     this.field("thread", { boost: 2 });
+    // What the post's images show (vision-model description, media-enrich.json sidecar) and the text
+    // visible in them. Below the post's own text: it supports, not outranks, what the author wrote.
+    this.field("media", { boost: 1.3 });
+    this.field("media_ocr", { boost: 0.4 });
 
     for (const post of posts) {
       this.add({
@@ -117,6 +122,8 @@ export function buildKeywordIndex(posts: BookmarkPost[]) {
           .filter(Boolean)
           .join(" "),
         thread: threadText(post).slice(0, ARTICLE_INDEX_CHAR_LIMIT),
+        media: mediaText(post),
+        media_ocr: mediaOcrText(post),
       });
     }
   });

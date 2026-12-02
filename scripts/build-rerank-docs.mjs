@@ -14,7 +14,7 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeBookmarkPayload } from "./lib/archive.mjs";
+import { attachMediaInfo, normalizeBookmarkPayload } from "./lib/archive.mjs";
 import { buildRerankDocText as buildRerankDocTextCore } from "./lib/search-core.mjs";
 
 // A few posts carry unpaired UTF-16 surrogates in the source archive (malformed data — same
@@ -43,6 +43,8 @@ function buildRerankDocText(post) {
 
 const payload = JSON.parse(await readFile(sourcePath, "utf8"));
 const posts = normalizeBookmarkPayload(payload);
+const mediaJoined = attachMediaInfo(posts, join(root, "public/data/media-enrich.json"));
+console.log(`media descriptions joined: ${mediaJoined}`);
 const docs = {};
 for (const post of posts) {
   docs[post.id] = buildRerankDocText(post);

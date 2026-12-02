@@ -47,10 +47,10 @@ import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeBookmarkPayload } from "./lib/archive.mjs";
+import { attachMediaInfo, normalizeBookmarkPayload } from "./lib/archive.mjs";
 import { searchText, chunkArticle, quantizeEmbedding } from "./lib/embed.mjs";
 import { FatalEmbedError, localTransport, restTransport } from "./lib/embed-transport.mjs";
-import { threadText } from "./lib/search-core.mjs";
+import { mediaOcrText, mediaText, threadText } from "./lib/search-core.mjs";
 
 const MODEL = "@cf/baai/bge-m3";
 const DIMENSIONS = 1024;
@@ -146,6 +146,16 @@ function rawItemsForPost(post) {
     chunkArticle(thread, anchor).forEach((chunk, i) => {
       items.push({ id: post.id, part: offset + i + 1, text: safe(chunk) });
     });
+  }
+  // What the post's images show (media-enrich.json sidecar, joined as post.mediaInfo): one more
+  // vector, LAST so the article/thread part numbers above never shift. Anchored to the post text so
+  // the vector knows what the image is for ("a dashboard" in a post about a BullMQ tool).
+  const media = mediaText(post);
+  if (media) {
+    const anchor = (post.text ?? "").replace(/\s*https?:\/\/t\.co\/\w+/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const ocr = mediaOcrText(post).slice(0, 300);
+    const text = [`Image in a post: ${anchor}`, media, ocr ? `Text in the image: ${ocr}` : ""].filter(Boolean).join("\n");
+    items.push({ id: post.id, part: items.length, text: safe(text) });
   }
   return items;
 }
@@ -249,6 +259,8 @@ async function embedBatch(texts) {
 async function main() {
   const payload = JSON.parse(await readFile(sourcePath, "utf8"));
   const posts = normalizeBookmarkPayload(payload);
+  const mediaJoined = attachMediaInfo(posts, join(root, "public/data/media-enrich.json"));
+  console.log(`media descriptions joined: ${mediaJoined}`);
 
   if (!DRY_RUN) console.log(`Embedding via ${TRANSPORT === "local" ? `local /embed (${EMBED_URL})` : "Workers AI REST"}.`);
   const specs = posts.flatMap(rawItemsForPost).map((spec) => ({ ...spec, fp: fingerprint(spec.text) }));

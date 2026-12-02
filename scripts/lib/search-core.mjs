@@ -66,6 +66,40 @@ export function threadText(post) {
     .join("\n\n");
 }
 
+/**
+ * What a post's images show, as search text — verbatim mirrors of lib/media-text.ts (mediaText,
+ * mediaOcrText, mediaExcerpt). `post.mediaInfo` is joined in from the media-enrich.json sidecar by
+ * attachMediaInfo (scripts/lib/archive.mjs).
+ */
+export function mediaText(post) {
+  const m = post.mediaInfo;
+  if (!m) return "";
+  return [
+    m.summary,
+    [...(m.ui_type ?? []), ...(m.visual_style ?? []), ...(m.design_patterns ?? [])].join(", "),
+    m.layout,
+    (m.palette ?? []).length ? `colors: ${m.palette.join(", ")}` : "",
+    (m.typography ?? []).length ? `type: ${m.typography.join(", ")}` : "",
+    (m.products_visible ?? []).map((p) => p.name).join(", "),
+    m.tool_purpose,
+    m.problem_solved,
+    (m.keywords ?? []).join(", "),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export function mediaOcrText(post) {
+  return post.mediaInfo?.visible_text ?? "";
+}
+
+export function mediaExcerpt(post) {
+  const m = post.mediaInfo;
+  if (!m) return "";
+  const products = (m.products_visible ?? []).map((p) => p.name).join(", ");
+  return [m.summary, products ? `shows ${products}` : "", m.tool_purpose].filter(Boolean).join(". ");
+}
+
 export function buildKeywordIndex(posts) {
   return lunr(function build() {
     this.ref("id");
@@ -76,6 +110,8 @@ export function buildKeywordIndex(posts) {
     this.field("article", { boost: 3 });
     this.field("quoted", { boost: 2 });
     this.field("thread", { boost: 2 });
+    this.field("media", { boost: 1.3 });
+    this.field("media_ocr", { boost: 0.4 });
 
     for (const post of posts) {
       this.add({
@@ -89,6 +125,8 @@ export function buildKeywordIndex(posts) {
         quoted: [post.quotedTweet?.text, post.quotedTweet?.author?.name, post.quotedTweet?.author?.screenName]
           .filter(Boolean)
           .join(" "),
+        media: mediaText(post),
+        media_ocr: mediaOcrText(post),
       });
     }
   });
@@ -359,6 +397,7 @@ const HYBRID_BLEND_WEIGHT = 0.4;
 const ARTICLE_EXCERPT_CHARS = 300;
 const DOC_TEXT_CHAR_CAP = 1000;
 const THREAD_EXCERPT_CHARS = 300;
+const MEDIA_EXCERPT_CHARS = 250;
 
 let rerankerPromise = null;
 
@@ -441,6 +480,7 @@ export function buildRerankDocText(post) {
     post.articleTitle,
     post.articleText ? post.articleText.slice(0, ARTICLE_EXCERPT_CHARS) : undefined,
     post.quotedTweet?.text,
+    post.mediaInfo ? `[image: ${mediaExcerpt(post).slice(0, MEDIA_EXCERPT_CHARS)}]` : undefined,
     post.thread?.length ? threadText(post).slice(0, THREAD_EXCERPT_CHARS) : undefined,
   ].filter(Boolean);
   const collapsed = parts.join(" ").replace(/\s+/g, " ").trim();

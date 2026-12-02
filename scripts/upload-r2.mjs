@@ -41,6 +41,9 @@ const FIXED_ASSETS = [
   // BACKUP-ONLY: the incremental-embed reuse base, restored by scripts/prepare-sync.mjs on a fresh disk.
   ["search-index-bge.json", "application/json"],
 ];
+// Fixed keys uploaded only when present: the image descriptions (scripts/enrich-media.mjs) are the
+// costly-to-rebuild input of the media index fields, restored by prepare-sync on a fresh disk.
+const OPTIONAL_ASSETS = [["media-enrich.json", "application/json"]];
 
 const log = (msg) => console.log(`[upload-r2] ${msg}`);
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -133,7 +136,7 @@ try {
     if (pruned.length) log(`pruned old versions: ${pruned.join(", ")}`);
   }
 
-  for (const [name, contentType] of FIXED_ASSETS) {
+  for (const [name, contentType] of [...FIXED_ASSETS, ...OPTIONAL_ASSETS.filter(([n]) => existsSync(join(DATA, n)))]) {
     const mb = (statSync(join(DATA, name)).size / 1e6).toFixed(1);
     log(`uploading ${name} (${mb} MB) → r2://${BUCKET}/${name}`);
     const res = r2("put", name, ["--file", join(DATA, name), "--content-type", contentType]);

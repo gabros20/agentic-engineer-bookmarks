@@ -235,8 +235,10 @@ function authorized(request: Request, env: Env): boolean {
 // buffering, so it stays far inside the free plan's CPU budget). Only the manifest and the files it
 // can name are served — never the archive (that has its own /archive route) or arbitrary keys.
 const SEARCH_FILES = new Set(["search-index-bge.meta.json", "search-index-bge.bin", "rerank-docs.json", "lunr-index.json"]);
+// media-enrich.json: the image descriptions the MCP/chat show next to a post (lib/server/bookmark-service).
+const FIXED_DATA_FILES = new Set([MANIFEST_KEY, "media-enrich.json"]);
 function allowedDataKey(key: string): boolean {
-  if (key === MANIFEST_KEY || SEARCH_FILES.has(key)) return true;
+  if (FIXED_DATA_FILES.has(key) || SEARCH_FILES.has(key)) return true;
   const m = key.match(/^v\/[0-9a-f]{6,64}\/([^/]+)$/);
   return Boolean(m && SEARCH_FILES.has(m[1]));
 }

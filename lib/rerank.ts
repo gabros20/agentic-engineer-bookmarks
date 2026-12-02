@@ -46,6 +46,7 @@
 // reuse it without dragging in the `@huggingface/transformers` dynamic import below (T2).
 // Re-exported here so existing importers of lib/rerank keep working unchanged.
 import { RERANK_WINDOW, RerankCandidate, blendRerankScores, minMaxNormalize } from "@/lib/rerank-core";
+import { mediaExcerpt, type MediaInfo } from "@/lib/media-text";
 import { threadText } from "@/lib/thread-text";
 export { RERANK_WINDOW, minMaxNormalize };
 export type { RerankCandidate };
@@ -55,6 +56,7 @@ export const RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2";
 const ARTICLE_EXCERPT_CHARS = 300;
 const DOC_TEXT_CHAR_CAP = 1000;
 const THREAD_EXCERPT_CHARS = 300;
+const MEDIA_EXCERPT_CHARS = 250;
 
 // Minimal call-signature types for the two loaded objects, matching the existing codebase
 // convention (see embedQueries's `extractor` cast in components/bookmarks-app.tsx) rather
@@ -132,7 +134,8 @@ export async function scoreWithCrossEncoder(query: string, docTexts: string[]): 
  * Doc text fed to the cross-encoder as the "passage" half of the (query, passage) pair:
  * an "@screenName (author name): " authorship prefix, then post text + articleTitle +
  * first ARTICLE_EXCERPT_CHARS chars of articleText + quoted tweet text + the first
- * THREAD_EXCERPT_CHARS of the author's thread, whitespace-collapsed
+ * THREAD_EXCERPT_CHARS of the author's thread (with, before it, a MEDIA_EXCERPT_CHARS "[image: …]"
+ * excerpt of what the post's images show, when described), whitespace-collapsed
  * and capped at DOC_TEXT_CHAR_CAP chars. The cross-encoder truncates at 512 tokens anyway,
  * so this cap is a cheap pre-truncation for tokenizer throughput, not a correctness
  * requirement.
@@ -152,6 +155,7 @@ export function buildRerankDocText(post: {
   author?: { name?: string; screenName?: string };
   quotedTweet?: { text?: string };
   thread?: Array<{ text?: string }>;
+  mediaInfo?: MediaInfo;
 }): string {
   const screenName = post.author?.screenName;
   const authorName = post.author?.name;
@@ -162,6 +166,7 @@ export function buildRerankDocText(post: {
     post.articleTitle,
     post.articleText ? post.articleText.slice(0, ARTICLE_EXCERPT_CHARS) : undefined,
     post.quotedTweet?.text,
+    post.mediaInfo ? `[image: ${mediaExcerpt(post).slice(0, MEDIA_EXCERPT_CHARS)}]` : undefined,
     post.thread?.length ? threadText(post).slice(0, THREAD_EXCERPT_CHARS) : undefined,
   ].filter((part): part is string => Boolean(part));
   const collapsed = parts.join(" ").replace(/\s+/g, " ").trim();

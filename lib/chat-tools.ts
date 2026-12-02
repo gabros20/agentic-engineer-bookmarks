@@ -40,6 +40,8 @@ export const searchBookmarksResultSchema = z.object({
       createdAt: z.string().optional(),
       likes: z.number().optional(),
       bookmarks: z.number().optional(),
+      /** What the post's images show (vision-model summary), when described. */
+      image: z.string().optional(),
     }),
   ),
 });
@@ -64,6 +66,16 @@ export const getBookmarkResultSchema = z.object({
       articleText: z.string().optional(),
       /** The author's own continuation (their thread), one string per post, oldest first. */
       thread: z.array(z.string()).optional(),
+      /** What the post's images show (vision-model description), when described. */
+      image: z
+        .object({
+          summary: z.string(),
+          shows: z.array(z.string()).optional(),
+          visibleText: z.string().optional(),
+          purpose: z.string().optional(),
+          style: z.array(z.string()).optional(),
+        })
+        .optional(),
       url: z.string(),
       createdAt: z.string().optional(),
       metrics: z

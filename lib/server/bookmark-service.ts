@@ -1,3 +1,4 @@
+import { attachMediaInfo } from "@/lib/media-text";
 import { DAILY_SEARCH_LIMIT, QuotaDbError, checkAndIncrementQuota } from "@/lib/api-guard";
 import type { SearchPrecision } from "@/lib/bookmark-search";
 import {
@@ -71,6 +72,17 @@ async function fetchArchive(): Promise<ArchiveSnapshot> {
   if (!res.ok) throw new BookmarkServiceError(`archive upstream ${res.status}`, "archive_unavailable");
   const posts = normalizeBookmarkPayload(await res.json());
   if (!posts.length) throw new BookmarkServiceError("archive empty", "archive_unavailable");
+  // What the images show (scripts/enrich-media.mjs sidecar). Optional: without it posts just lack
+  // `mediaInfo`, so a missing/failed fetch never breaks the archive.
+  try {
+    const media = await fetch(`${worker.endpoint}/data/media-enrich.json`, {
+      headers: { "X-Proxy-Secret": worker.secret },
+      signal: AbortSignal.timeout(ARCHIVE_TIMEOUT_MS),
+    });
+    if (media.ok) attachMediaInfo(posts, await media.json());
+  } catch (err) {
+    console.error("[bookmark-service] media descriptions unavailable:", err);
+  }
   return { posts, byId: new Map(posts.map((p) => [p.id, p])), loadedAt: Date.now() };
 }
 

@@ -98,8 +98,9 @@ function buildServer(authInfo: AuthInfo | undefined): McpServer {
       title: "Search bookmarks",
       description:
         "Search the user's X bookmark archive with the web app's hybrid ranking (keyword + semantic + " +
-        "reranker). Returns ranked excerpts with ids, urls, dates and engagement. Counts against the " +
-        "user's daily search quota unless the query is operators-only.",
+        "reranker). Also matches what a post's images show (UI, style, colors, products, visible text). " +
+        "Returns ranked excerpts with ids, urls, dates, engagement and, for described images, an `image` " +
+        "summary. Counts against the user's daily search quota unless the query is operators-only.",
       inputSchema: searchInputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -119,7 +120,8 @@ function buildServer(authInfo: AuthInfo | undefined): McpServer {
       title: "Get bookmark",
       description:
         "Fetch one bookmark in full by id: complete post text, X Article title + body (markdown), author, " +
-        "date, metrics and url. Does not count against the search quota.",
+        "date, metrics, url and (when described) `image`: what the images show and the text visible in " +
+        "them. Does not count against the search quota.",
       inputSchema: getBookmarkInputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
