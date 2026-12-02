@@ -627,6 +627,7 @@ async function media() {
   const runs = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
   const spent = runs.reduce((s, r) => s + (r.cost ?? 0), 0);
   console.log(`media backfill: ${isPaused() ? "⏸  PAUSED" : running ? `▶  running (pid ${running})` : "idle (the hourly tick continues it)"}`);
+  console.log("  (log times in the run log are UTC)");
   console.log(`  images described: ${imagesDone}`);
   console.log(`  videos done:      ${videosDone} / ${videoPosts}  (${transcripts} with a transcript)`);
   console.log(`  spent so far:     $${spent.toFixed(2)} over ${runs.length} runs`);

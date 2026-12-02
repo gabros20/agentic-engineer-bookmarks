@@ -169,3 +169,14 @@ export async function waitForMemory(minPercent = 20, maxWaitMin = 10, say = () =
     await new Promise((r) => setTimeout(r, 30_000));
   }
 }
+
+/** The pid of a LIVE run holding the sidecar lock, or null (no lock, or a stale one). */
+export function lockHolder(sidecarPath) {
+  try {
+    const pid = Number(readFileSync(`${sidecarPath}.lock`, "utf8"));
+    process.kill(pid, 0);
+    return pid;
+  } catch {
+    return null;
+  }
+}
