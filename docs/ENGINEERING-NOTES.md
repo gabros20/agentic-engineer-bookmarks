@@ -411,3 +411,15 @@ empty answer unless `reasoning: { enabled: false }`; GLM's endpoint refuses that
 rate-limited upstream (Gemma 4 returned 429 on every call).
 **Decision:** DeepSeek V4.1 Flash, reasoning off, ZDR on, normal (not batch) pricing: about $2.7 for
 the ~6.8k media posts. Qwen 3.7 Flash is the fallback if cost matters more than accuracy.
+
+**Rollout (2 Dec 2026).** `scripts/enrich-media.mjs` described the 624 newest media posts ($0.20,
+about $0.31 per 1k posts, 2.5 posts/s at concurrency 8). Then every call returned 403 "Key limit
+exceeded": the OpenRouter API KEY has its own spending limit ($2 lifetime), separate from the account
+balance. The runner treated that as a per-post failure and burned retries; now 401/402/403-limit end
+the run without recording an attempt (exit 3), and the 6,112 bad entries were cleared.
+- `sync-bge` embedded exactly 624 new vectors (14,416 → 15,040; existing parts unchanged).
+- Eval gate PASS, no class moved (only 10 of the 86 visual-labeled posts were among the 624).
+- Published (v80ef1d6491d6). Production checks, image-only content: "chart comparing CI runners by
+  speed and cost" → the post "How goated is your CI runner?" (the chart is the content) #1 (was not in
+  the top 3); "42 most recommended books infographic" #1. `get_bookmark` returns `image` with the 19
+  runner names and the chart's visible text.

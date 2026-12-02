@@ -102,7 +102,12 @@ async function describe(post, dataUrls) {
       return { description, cost: data.usage?.cost ?? 0, error: description ? null : "unparsable answer" };
     }
     const body = await res.text();
+    // Account-level stops, not a problem with this post: end the run WITHOUT recording an attempt.
     if (res.status === 402) throw Object.assign(new Error("OpenRouter: out of credits (402)"), { fatal: true });
+    if (res.status === 403 && /limit/i.test(body)) {
+      throw Object.assign(new Error("OpenRouter: the API key's spending limit is reached (403) — raise it under Settings → API Keys"), { fatal: true });
+    }
+    if (res.status === 401) throw Object.assign(new Error("OpenRouter: API key rejected (401)"), { fatal: true });
     if (attempt === 3 || (res.status && res.status < 500 && res.status !== 429)) return { description: null, cost: 0, error: `${res.status} ${body.slice(0, 160)}` };
     await new Promise((r) => setTimeout(r, 3000 * attempt));
   }
@@ -179,4 +184,4 @@ const summary = { at: new Date().toISOString(), model: args.model, prompt: PROMP
 await mkdir(STATE_DIR, { recursive: true });
 await appendFile(USAGE_LOG, JSON.stringify(summary) + "\n");
 console.log(`done: ${ok} described, ${failed} failed, ${gone} unavailable, $${spent.toFixed(3)}${stopped ? ` (stopped: ${stopped})` : ""}; ${summary.pendingAfter} still pending`);
-if (stopped && /credits/.test(stopped)) process.exit(3);
+if (stopped && /credits|limit|rejected/.test(stopped)) process.exit(3);
