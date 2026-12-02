@@ -423,3 +423,30 @@ the run without recording an attempt (exit 3), and the 6,112 bad entries were cl
   speed and cost" → the post "How goated is your CI runner?" (the chart is the content) #1 (was not in
   the top 3); "42 most recommended books infographic" #1. `get_bookmark` returns `image` with the 19
   runner names and the chart's visible text.
+
+## 15. Videos, pausable backfill, and media kept OUT of the index for now (2 Dec 2026)
+
+**Videos** (`scripts/enrich-video.mjs`): X's embed endpoint lists the mp4 renditions + an HLS master
+(an audio-only rendition there = the video has sound). Audio comes from the SMALLEST mp4 (one fast
+download, 1.6 s vs 16.7 s for ffmpeg walking the HLS audio segments), transcribed locally by
+parakeet-mlx (M3 Pro: ~50× real time, $0), stored as ~30 s chunks `tr: { dur, chunks: [[sec, text]] }`.
+3 frames at 20/50/80% of the ~720p mp4 (seeks read only byte ranges) + the transcript excerpt go to
+DeepSeek (~$0.5/1k videos). Pipelined batches of 24, ~14–18 videos/min. About 25% of videos are silent and
+~45% of the rest are music only (no sentences), so the model's spoken_topics are cleared when there is
+no transcript (it invented them from the frames).
+
+**Pausable backfill.** Both runners: Ctrl-C/kill/logout saves progress (`saveOnSignal`); a pause flag
+(`npm run autosync -- media pause|resume|status`) stops them at the next post/batch; network failures
+(asleep, offline) never count as a post's attempt, and 4 in a row end the run ("offline");
+`--minutes` sets a time budget. The hourly launchd tick, when no sync is due, continues the backlog
+(images ≤10 min, videos ≤40 min) only on AC power, online and not paused, under the sync lock.
+
+**Gate failure → media out of the index.** With all 6,732 image descriptions joined, the eval gate
+FAILED: article-title recall@10 1.0 → 0.75, hu-en-pair 0.56 → 0.44, visual 0.55 → 0.48, paraphrase
+0.61 → 0.54. Generic descriptions ("a screenshot of a dark UI…") compete with real text matches,
+mainly through the extra vector (max-pooled per post) and the lunr `media` field. The 624-post subset
+had passed, which hid it. `MEDIA_IN_INDEX` (scripts/lib/archive.mjs, override `XB_MEDIA_INDEX=1`) is
+now OFF: the builders don't join descriptions; the sidecar is still built, published, and shown (MCP
+`image`, the post view). Rebuilt without media → gate PASS. Next: tune before re-enabling (weight
+the media vector below the post's own, lower the lunr boosts, rerank excerpt only, or only for posts
+with little text), each eval-gated; re-label the visual class with image-aware judging.

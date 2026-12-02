@@ -17,6 +17,8 @@ export type MediaInfo = {
   problem_solved: string;
   visible_text: string;
   keywords: string[];
+  /** Videos only: what is said in it (from the transcript). */
+  spoken_topics?: string[];
 };
 
 /** The description as one searchable text (everything except the OCR'd text). */
@@ -32,6 +34,7 @@ export function mediaText(post: { mediaInfo?: MediaInfo }): string {
     (m.products_visible ?? []).map((p) => p.name).join(", "),
     m.tool_purpose,
     m.problem_solved,
+    (m.spoken_topics ?? []).length ? `talks about: ${(m.spoken_topics ?? []).join(", ")}` : "",
     (m.keywords ?? []).join(", "),
   ]
     .filter(Boolean)
@@ -53,16 +56,28 @@ export function mediaExcerpt(post: { mediaInfo?: MediaInfo }): string {
 
 /** Join the media-enrich.json sidecar onto posts as `mediaInfo` (in place; described entries only).
  *  Server twin of scripts/lib/archive.mjs attachMediaInfo. */
-export function attachMediaInfo(posts: Array<{ id: string; mediaInfo?: MediaInfo }>, sidecar: unknown): number {
-  const items = (sidecar as { items?: Record<string, { d?: MediaInfo }> } | null)?.items;
+export function attachMediaInfo(
+  posts: Array<{ id: string; mediaInfo?: MediaInfo; mediaTranscript?: MediaTranscript }>,
+  sidecar: unknown,
+): number {
+  const items = (sidecar as { items?: Record<string, { d?: MediaInfo; tr?: MediaTranscript }> } | null)?.items;
   if (!items) return 0;
   let joined = 0;
   for (const post of posts) {
-    const d = items[post.id]?.d;
-    if (d?.summary) {
-      post.mediaInfo = d;
+    const entry = items[post.id];
+    if (entry?.d?.summary) {
+      post.mediaInfo = entry.d;
       joined += 1;
     }
+    if (entry?.tr?.chunks?.length) post.mediaTranscript = entry.tr;
   }
   return joined;
+}
+
+/** A video's transcript (scripts/enrich-video.mjs, parakeet-mlx): ~30 s chunks, `[startSec, text]`. */
+export type MediaTranscript = { dur: number; chunks: Array<[number, string]> };
+
+/** The transcript as plain text (what the embedder chunks; an excerpt goes to get_bookmark). */
+export function transcriptText(post: { mediaTranscript?: MediaTranscript }): string {
+  return (post.mediaTranscript?.chunks ?? []).map(([, text]) => text).join(" ");
 }

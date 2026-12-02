@@ -1,4 +1,4 @@
-import type { MediaInfo } from "@/lib/media-text";
+import type { MediaInfo, MediaTranscript } from "@/lib/media-text";
 import type { BookmarkPost } from "@/lib/bookmark-types";
 import type { GetBookmarkResult, SearchBookmarksInput, SearchBookmarksResult } from "@/lib/chat-tools";
 import type { QueryOperators } from "@/lib/query-operators";
@@ -91,7 +91,7 @@ export function toSearchHit(post: BookmarkPost): SearchBookmarksResult["results"
 }
 
 /** The `image` payload (MCP get_bookmark, the post view): what the images show, compact. */
-export function imageDetail(m: MediaInfo) {
+export function imageDetail(m: MediaInfo, transcript?: MediaTranscript) {
   const shows = (m.products_visible ?? []).map((p) => p.name);
   const style = [...(m.ui_type ?? []), ...(m.visual_style ?? [])];
   return {
@@ -100,7 +100,17 @@ export function imageDetail(m: MediaInfo) {
     ...(m.visible_text ? { visibleText: m.visible_text } : {}),
     ...(m.tool_purpose ? { purpose: m.tool_purpose } : {}),
     ...(style.length ? { style } : {}),
+    ...(m.spoken_topics?.length ? { spokenTopics: m.spoken_topics } : {}),
+    ...(transcript?.chunks?.length ? { transcript: transcriptExcerpt(transcript) } : {}),
   };
+}
+
+const TRANSCRIPT_EXCERPT_CHARS = 1500;
+/** "[0:00] text [0:31] text …" capped, so a reader can jump to the moment in the video. */
+function transcriptExcerpt(t: MediaTranscript): string {
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const full = t.chunks.map(([s, text]) => `[${mmss(s)}] ${text}`).join(" ");
+  return full.length > TRANSCRIPT_EXCERPT_CHARS ? `${full.slice(0, TRANSCRIPT_EXCERPT_CHARS)}…` : full;
 }
 
 /** The full bookmark (incl. X Article body) — the get_bookmark tool payload. */
@@ -113,7 +123,7 @@ export function toBookmarkDetail(post: BookmarkPost): NonNullable<GetBookmarkRes
     articleTitle: post.articleTitle,
     articleText: post.articleText,
     ...(post.thread?.length ? { thread: post.thread.map((p) => p.text ?? "") } : {}),
-    ...(post.mediaInfo ? { image: imageDetail(post.mediaInfo) } : {}),
+    ...(post.mediaInfo ? { image: imageDetail(post.mediaInfo, post.mediaTranscript) } : {}),
     url: postUrl(post),
     createdAt: post.createdAtISO ?? post.createdAt,
     metrics: post.metrics,

@@ -24,7 +24,18 @@ export const SYSTEM_PROMPT = [
   "Be concrete and factual; do not describe what is not visible. Output the JSON object only.",
 ].join("\n");
 
-const LIST_KEYS = ["ui_type", "palette", "typography", "visual_style", "design_patterns", "keywords"];
+// Videos (scripts/enrich-video.mjs): the same fields from a few frames + the transcript, plus what is
+// talked about. Replaces the thumbnail-only image description of that post.
+export const VIDEO_PROMPT_VERSION = "vid-v1";
+export const VIDEO_SYSTEM_PROMPT = [
+  SYSTEM_PROMPT.replace("Output the JSON object only.", ""),
+  "The images are frames from a VIDEO in the post (in order), and you also get an excerpt of what is said in it.",
+  "Describe the video as a whole: what is shown and demonstrated across the frames, and what the speaker talks about.",
+  'Add the key spoken_topics: 3-8 short phrases for what is SAID ("local LLMs on a Mac", "vibe coding"); [] if there is no speech.',
+  "Use the speech for summary, tool_purpose, problem_solved and keywords too. Output the JSON object only.",
+].join("\n");
+
+const LIST_KEYS = ["ui_type", "palette", "typography", "visual_style", "design_patterns", "keywords", "spoken_topics"];
 const TEXT_KEYS = ["summary", "layout", "tool_purpose", "problem_solved", "visible_text"];
 
 /** Parse + normalize a model's answer; null if it isn't a usable description. */

@@ -167,6 +167,40 @@ function trimLaunchdLogs() {
   }
 }
 
+/**
+ * Between syncs, the hourly tick chips away at the image/video description backlog (resumable,
+ * newest first) so the big backfill finishes over a few days without anyone babysitting it. Only on
+ * mains power, online, not paused (`npm run autosync -- media pause`), and never alongside a sync
+ * (same lock). The descriptions land in the sidecar; the next sync run embeds + publishes them.
+ */
+async function mediaBacklogTick() {
+  if (config.mediaBacklogTicks === false) return;
+  const say = (m) => console.log(`[auto-sync ${new Date().toISOString()}] media backlog: ${m}`);
+  const { isPaused } = await import("./lib/media-enrich/store.mjs");
+  if (isPaused()) return say("paused — skipped");
+  const power = spawnSync("/usr/bin/pmset", ["-g", "batt"], { encoding: "utf8" }).stdout ?? "";
+  if (!power.includes("AC Power")) return say("on battery — skipped");
+  try {
+    await fetch("https://openrouter.ai/api/v1/models", { method: "HEAD", signal: AbortSignal.timeout(10_000) });
+  } catch {
+    return say("offline — skipped");
+  }
+  const lock = acquireLock(LOCK_PATH);
+  if (!lock.ok) return say("a sync is running — skipped");
+  try {
+    const env = { ...process.env, ...readEnvFile().vars };
+    const step = (script, extra) => {
+      const res = spawnSync(process.execPath, [join(REPO_ROOT, "scripts", script), ...extra, "--quiet"], { cwd: REPO_ROOT, env, encoding: "utf8", timeout: 60 * 60_000 });
+      say(`${script}: ${(res.stdout ?? "").trim().split("\n").at(-1) || `exit ${res.status}`}`);
+      return res.status;
+    };
+    if (step("enrich-media.mjs", ["--limit", "600", "--max-cost", String(config.mediaEnrichMaxCost ?? 0.5), "--minutes", "10"]) === 3) return;
+    step("enrich-video.mjs", ["--max-cost", String(config.videoEnrichMaxCost ?? 0.3), "--minutes", String(config.videoBacklogMinutes ?? 40)]);
+  } finally {
+    releaseLock(LOCK_PATH);
+  }
+}
+
 trimLaunchdLogs();
 let forced = false;
 if (existsSync(RUN_NOW_MARKER)) {
@@ -180,6 +214,7 @@ if (SCHEDULED && !forced && !DRY_RUN) {
     console.log(`[auto-sync ${now.toISOString()}] skip: ${decision.reason}`);
     staleCheck();
     refreshStatusPage(null);
+    await mediaBacklogTick();
     process.exit(0);
   }
   console.log(`[auto-sync ${now.toISOString()}] run: ${decision.reason}`);
@@ -611,6 +646,22 @@ async function main() {
     if (m) {
       record.media = { described: Number(m[1]), failed: Number(m[2]), unavailable: Number(m[3]), cost: Number(m[4]), pending: Number(m[5]) };
       log(`images: ${m[1]} described ($${m[4]}), ${m[5]} still pending`);
+    }
+  }
+
+  // Videos: frames + local transcription (parakeet-mlx) + one vision call each, after the image step
+  // (both rewrite the same sidecar: never in parallel). Best-effort and capped like the images.
+  const videoPerRun = Number(config.videoEnrichPerRun ?? 60);
+  if (videoPerRun > 0) {
+    const res = await step(
+      `describe + transcribe videos (≤${videoPerRun})`,
+      () => run(node, ["scripts/enrich-video.mjs", "--limit", String(videoPerRun), "--max-cost", String(config.videoEnrichMaxCost ?? 0.3), "--quiet"], { timeoutMs: 40 * MIN, env }),
+      { fatal: false },
+    );
+    const m = res?.output?.match(/done: (\d+) videos described \((\d+) silent\), (\d+) failed, (\d+) unavailable, \$([\d.]+).*?; (\d+) still pending/);
+    if (m) {
+      record.video = { described: Number(m[1]), silent: Number(m[2]), failed: Number(m[3]), unavailable: Number(m[4]), cost: Number(m[5]), pending: Number(m[6]) };
+      log(`videos: ${m[1]} described ($${m[5]}), ${m[6]} still pending`);
     }
   }
 

@@ -1,4 +1,4 @@
-import type { MediaInfo } from "@/lib/media-text";
+import type { MediaInfo, MediaTranscript } from "@/lib/media-text";
 
 export type BookmarkPayload = {
   ok: boolean;
@@ -62,6 +62,8 @@ export type BookmarkPost = {
   /** What the post's images show (vision-model description from the media-enrich.json sidecar,
    *  joined in at index-build / server load time). Absent until the post has been described. */
   mediaInfo?: MediaInfo;
+  /** A video's transcript, joined like mediaInfo. */
+  mediaTranscript?: MediaTranscript;
   quotedTweet?: {
     id?: string;
     text?: string;

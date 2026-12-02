@@ -80,13 +80,29 @@ export function attachMediaInfo(posts, sidecarPath) {
   }
   let joined = 0;
   for (const post of posts) {
-    const d = sidecar.items?.[post.id]?.d;
-    if (d) {
-      post.mediaInfo = d;
+    const entry = sidecar.items?.[post.id];
+    if (entry?.d) {
+      post.mediaInfo = entry.d;
       joined += 1;
     }
+    // A video's transcript (scripts/enrich-video.mjs): [[startSec, text], …] in ~30 s chunks.
+    if (entry?.tr?.chunks?.length) post.mediaTranscript = entry.tr;
   }
   return joined;
+}
+
+/**
+ * Whether the index builders join the media descriptions into the SEARCH INDEX (lunr fields, vectors,
+ * rerank excerpt). OFF until the ranking is tuned: with all 6.7k image descriptions in, the eval gate
+ * failed (2 Dec 2026: article-title 1.0 → 0.75, hu-en-pair −0.12, visual 0.55 → 0.48) — generic
+ * descriptions compete with real text matches. The sidecar is still built, published and shown
+ * (MCP `image`, the post view); only search ignores it. Override for experiments: XB_MEDIA_INDEX=1.
+ */
+export const MEDIA_IN_INDEX = process.env.XB_MEDIA_INDEX === "1";
+
+/** attachMediaInfo for the index builders, honoring MEDIA_IN_INDEX. */
+export function joinMediaForIndex(posts, root) {
+  return MEDIA_IN_INDEX ? attachMediaInfo(posts, `${root}/public/data/media-enrich.json`) : 0;
 }
 
 // ── app BookmarkPost -> xrelay ArchiveTweet (one-time legacy migration) ───────

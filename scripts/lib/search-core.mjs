@@ -83,6 +83,7 @@ export function mediaText(post) {
     (m.products_visible ?? []).map((p) => p.name).join(", "),
     m.tool_purpose,
     m.problem_solved,
+    (m.spoken_topics ?? []).length ? `talks about: ${(m.spoken_topics ?? []).join(", ")}` : "",
     (m.keywords ?? []).join(", "),
   ]
     .filter(Boolean)

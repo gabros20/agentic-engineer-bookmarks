@@ -51,6 +51,8 @@ export const DEFAULT_CONFIG = {
   updateXrelay: true, // weekly: install a newer x-relay-mcp only if npm has one; rolled back if X auth breaks
   mediaEnrichPerRun: 300, // posts whose images get described per run (OpenRouter vision model, newest first); 0 = off
   mediaEnrichMaxCost: 0.5, // dollar cap per run for that step
+  videoEnrichPerRun: 60, // videos transcribed (parakeet-mlx, local) + described per run; 0 = off
+  videoEnrichMaxCost: 0.3, // dollar cap per run for the video descriptions
   threadBackfillPerRun: 300, // author threads of older bookmarks looked up per run (logged-in X calls, ~4s each); 0 = off
   workerUrl: null, // deployed search Worker, e.g. https://bookmark-search.<sub>.workers.dev — enables publish verification
   siteUrl: null, // the app, linked from the status page

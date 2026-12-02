@@ -47,7 +47,7 @@ import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { attachMediaInfo, normalizeBookmarkPayload } from "./lib/archive.mjs";
+import { joinMediaForIndex, normalizeBookmarkPayload } from "./lib/archive.mjs";
 import { searchText, chunkArticle, quantizeEmbedding } from "./lib/embed.mjs";
 import { FatalEmbedError, localTransport, restTransport } from "./lib/embed-transport.mjs";
 import { mediaOcrText, mediaText, threadText } from "./lib/search-core.mjs";
@@ -157,6 +157,16 @@ function rawItemsForPost(post) {
     const text = [`Image in a post: ${anchor}`, media, ocr ? `Text in the image: ${ocr}` : ""].filter(Boolean).join("\n");
     items.push({ id: post.id, part: items.length, text: safe(text) });
   }
+  // A video's transcript (scripts/enrich-video.mjs): chunked like an article, anchored to the post,
+  // after everything above so earlier part numbers stay put.
+  const transcript = (post.mediaTranscript?.chunks ?? []).map(([, t]) => t).join(" ");
+  if (transcript.trim()) {
+    const anchor = `Said in a video in this post: ${(post.text ?? "").replace(/\s*https?:\/\/t\.co\/\w+/g, "").replace(/\s+/g, " ").trim().slice(0, 120)}`;
+    const offset = items.length - 1;
+    chunkArticle(transcript, anchor).forEach((chunk, i) => {
+      items.push({ id: post.id, part: offset + i + 1, text: safe(chunk) });
+    });
+  }
   return items;
 }
 
@@ -259,8 +269,8 @@ async function embedBatch(texts) {
 async function main() {
   const payload = JSON.parse(await readFile(sourcePath, "utf8"));
   const posts = normalizeBookmarkPayload(payload);
-  const mediaJoined = attachMediaInfo(posts, join(root, "public/data/media-enrich.json"));
-  console.log(`media descriptions joined: ${mediaJoined}`);
+  const mediaJoined = joinMediaForIndex(posts, root);
+  console.log(`media descriptions joined into the index: ${mediaJoined}${mediaJoined ? "" : " (MEDIA_IN_INDEX off)"}`);
 
   if (!DRY_RUN) console.log(`Embedding via ${TRANSPORT === "local" ? `local /embed (${EMBED_URL})` : "Workers AI REST"}.`);
   const specs = posts.flatMap(rawItemsForPost).map((spec) => ({ ...spec, fp: fingerprint(spec.text) }));

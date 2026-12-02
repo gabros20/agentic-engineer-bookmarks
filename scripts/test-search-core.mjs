@@ -39,6 +39,8 @@ import {
   vectorSearch,
 } from "./lib/search-core.mjs";
 import { attachMediaInfo } from "./lib/archive.mjs";
+import { needsWork } from "./lib/media-enrich/store.mjs";
+import { transcriptChunks } from "./lib/media-enrich/video.mjs";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createJiti } from "jiti";
@@ -945,6 +947,7 @@ const MEDIA_FIXTURE = {
   problem_solved: "see failed jobs at a glance",
   visible_text: "Workbench — Queues — 12 failed",
   keywords: ["queue dashboard", "bullmq ui"],
+  spoken_topics: ["job retries"],
 };
 
 test("F2 drift guard: MEDIA_EXCERPT_CHARS matches between lib/rerank.ts and search-core.mjs", () => {
@@ -987,12 +990,32 @@ test("media: buildRerankDocText adds a capped [image: …] excerpt only when the
 test("media: attachMediaInfo joins described entries only, and tolerates a missing sidecar", () => {
   const dir = mkdtempSync(join(tmpdir(), "media-enrich-"));
   const path = join(dir, "media-enrich.json");
-  writeFileSync(path, JSON.stringify({ schema: "media-enrich/1", items: { a: { v: "img-v1", d: MEDIA_FIXTURE }, b: { v: "img-v1", error: "x", attempts: 1 } } }));
+  const tr = { dur: 65, chunks: [[0, "hello there"], [31, "second part"]] };
+  writeFileSync(path, JSON.stringify({ schema: "media-enrich/1", items: { a: { v: "vid-v1", kind: "video", d: MEDIA_FIXTURE, tr }, b: { v: "img-v1", error: "x", attempts: 1 } } }));
   const posts = [{ id: "a" }, { id: "b" }, { id: "c" }];
   assert.equal(attachMediaInfo(posts, path), 1);
+  assert.deepEqual(posts[0].mediaTranscript, tr);
+  assert.match(mediaText(posts[0]), /talks about: job retries/);
   assert.equal(posts[0].mediaInfo.summary, MEDIA_FIXTURE.summary);
   assert.equal(posts[1].mediaInfo, undefined);
   assert.equal(attachMediaInfo([{ id: "a" }], join(dir, "missing.json")), 0);
+});
+
+test("media store: needsWork redoes on prompt/media change, stops after 3 attempts, and never lets the image stage redo a video", () => {
+  assert.equal(needsWork(undefined, "img-v1", "h"), true);
+  assert.equal(needsWork({ v: "img-v1", media: "h", d: {} }, "img-v1", "h"), false);
+  assert.equal(needsWork({ v: "img-v1", media: "h", d: {} }, "img-v2", "h"), true);
+  assert.equal(needsWork({ v: "img-v1", media: "old", d: {} }, "img-v1", "h"), true);
+  assert.equal(needsWork({ v: "img-v1", media: "h", error: "x", attempts: 2 }, "img-v1", "h"), true);
+  assert.equal(needsWork({ v: "img-v1", media: "h", error: "x", attempts: 3 }, "img-v1", "h"), false);
+  assert.equal(needsWork({ v: "vid-v1", kind: "video", d: {} }, "img-v1", "h"), false);
+  assert.equal(needsWork({ v: "vid-v1", kind: "video", unavailable: true }, "img-v1", "h"), false);
+});
+
+test("video: transcriptChunks groups parakeet sentences into ~30 s chunks with rounded start times", () => {
+  const json = { sentences: [{ text: " a", start: 0.3 }, { text: " b", start: 12 }, { text: " c", start: 31.4 }, { text: " ", start: 40 }, { text: " d", start: 70 }] };
+  assert.deepEqual(transcriptChunks(json), { text: "a b c d", chunks: [[0, "a b"], [31, "c"], [70, "d"]] });
+  assert.deepEqual(transcriptChunks({}), { text: "", chunks: [] });
 });
 
 // ---- summary ---------------------------------------------------------------

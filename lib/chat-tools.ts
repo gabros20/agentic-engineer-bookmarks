@@ -74,6 +74,9 @@ export const getBookmarkResultSchema = z.object({
           visibleText: z.string().optional(),
           purpose: z.string().optional(),
           style: z.array(z.string()).optional(),
+          /** Videos: what is talked about, and the start of the transcript. */
+          spokenTopics: z.array(z.string()).optional(),
+          transcript: z.string().optional(),
         })
         .optional(),
       url: z.string(),

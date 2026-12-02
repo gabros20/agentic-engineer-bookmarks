@@ -24,7 +24,7 @@
 //                                        without a logged-in browser
 //   npm run autosync -- uninstall        unload + remove the agent (config/logs kept)
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statfsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statfsSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import {
@@ -466,6 +466,15 @@ async function runChecks() {
     }
   }
 
+  // Media enrichment: images need only OpenRouter; videos also need ffmpeg + parakeet-mlx (local speech).
+  {
+    const { toolPath } = await import("./lib/media-enrich/video.mjs");
+    const ffmpeg = spawnSync(toolPath("ffmpeg"), ["-version"], { encoding: "utf8" });
+    const parakeet = spawnSync(toolPath("parakeet-mlx"), ["--version"], { encoding: "utf8", timeout: 60_000 });
+    if (ffmpeg.status === 0 && parakeet.status === 0) add("ok", "Video tools", `ffmpeg + parakeet-mlx ${parakeet.stdout.trim()}`);
+    else add("warn", "Video tools", `${ffmpeg.status === 0 ? "" : "ffmpeg "}${parakeet.status === 0 ? "" : "parakeet-mlx "}missing — videos are skipped`, "brew install ffmpeg; uv tool install parakeet-mlx");
+  }
+
   // Search relay: the live search engine runs on Vercel and needs two things from the Worker — the
   // published index files (/data) and the models (/ai/*). A burst of calls catches the failure that
   // once went unnoticed for days (Workers Free CPU limit, error 1102), not just a single lucky request.
@@ -575,7 +584,57 @@ async function setup() {
   console.log("\nRun the first sync now:  npm run autosync -- run");
 }
 
+/**
+ * `media [status|pause|resume]`: the image/video description backfill. Pause stops a running backfill
+ * at its next post/batch (progress is kept) and makes the hourly ticks skip it; resume lets them
+ * continue. Status shows how far it is.
+ */
+async function media() {
+  const [sub = "status"] = rest;
+  const { PAUSE_PATH, isPaused } = await import("./lib/media-enrich/store.mjs");
+  if (sub === "pause") {
+    mkdirSync(dirname(PAUSE_PATH), { recursive: true });
+    writeFileSync(PAUSE_PATH, new Date().toISOString());
+    console.log("⏸  media backfill paused — a running backfill stops at its next post/batch (progress kept).\n   Resume with: npm run autosync -- media resume");
+    return;
+  }
+  if (sub === "resume") {
+    if (existsSync(PAUSE_PATH)) unlinkSync(PAUSE_PATH);
+    console.log("▶  media backfill resumed — the hourly tick continues it (on mains power, online).\n   Or now, in the foreground: node scripts/enrich-video.mjs");
+    return;
+  }
+  if (sub !== "status") throw new Error(`unknown "media ${sub}" — use: media status | pause | resume`);
+  const sidecarPath = join(REPO_ROOT, "public", "data", "media-enrich.json");
+  const items = existsSync(sidecarPath) ? Object.values(JSON.parse(readFileSync(sidecarPath, "utf8")).items ?? {}) : [];
+  const posts = JSON.parse(readFileSync(join(REPO_ROOT, "public", "data", "all-bookmarks.json"), "utf8")).tweets ?? [];
+  const videoPosts = posts.filter((p) => (p.media ?? []).some((m) => m.type === "video")).length;
+  const videosDone = items.filter((e) => e.kind === "video").length;
+  const imagesDone = items.filter((e) => e.d && e.kind !== "video").length;
+  const transcripts = items.filter((e) => e.tr).length;
+  const lockPath = `${sidecarPath}.lock`;
+  let running = null;
+  if (existsSync(lockPath)) {
+    const pid = Number(readFileSync(lockPath, "utf8"));
+    try {
+      process.kill(pid, 0);
+      running = pid;
+    } catch {
+      /* stale */
+    }
+  }
+  const log = join(STATE_DIR, "media-enrich-usage.jsonl");
+  const runs = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+  const spent = runs.reduce((s, r) => s + (r.cost ?? 0), 0);
+  console.log(`media backfill: ${isPaused() ? "⏸  PAUSED" : running ? `▶  running (pid ${running})` : "idle (the hourly tick continues it)"}`);
+  console.log(`  images described: ${imagesDone}`);
+  console.log(`  videos done:      ${videosDone} / ${videoPosts}  (${transcripts} with a transcript)`);
+  console.log(`  spent so far:     $${spent.toFixed(2)} over ${runs.length} runs`);
+  const last = runs.at(-1);
+  if (last) console.log(`  last run:         ${last.at} · ${last.stage ?? "images"} · ${last.ok} ok${last.stopped ? ` · stopped: ${last.stopped}` : ""}`);
+}
+
 const commands = {
+  media,
   setup,
   doctor,
   install,

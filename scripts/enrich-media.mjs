@@ -11,6 +11,9 @@
 //   node scripts/enrich-media.mjs --limit 300          # the daily step (auto-sync)
 //   node scripts/enrich-media.mjs --max-cost 4         # backfill, stops at $4 spent
 //   node scripts/enrich-media.mjs --ids 123,456        # just these posts (re-describe)
+//   node scripts/enrich-media.mjs --minutes 10         # time budget (the hourly backlog tick)
+// Pausable: Ctrl-C/kill saves progress; `npm run autosync -- media pause` stops it at the next post;
+// no network (asleep, offline) stops the run without spending any post's retry attempts.
 
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -18,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { STATE_DIR, readRepoEnvLocal } from "./lib/autosync-config.mjs";
 import { PROMPT_VERSION, SYSTEM_PROMPT, guardProducts, imagesOf, normalizeDescription, userContent } from "./lib/media-enrich/schema.mjs";
-import { loadSidecar, mediaHash, needsWork, saveSidecar } from "./lib/media-enrich/store.mjs";
+import { acquireLock, isNetworkError, isPaused, loadSidecar, mediaHash, needsWork, offlineGuard, saveOnSignal, saveSidecar } from "./lib/media-enrich/store.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ARCHIVE_PATH = join(root, "public/data/all-bookmarks.json");
@@ -35,13 +38,16 @@ const { values: args } = parseArgs({
     concurrency: { type: "string", default: "8" },
     model: { type: "string", default: DEFAULT_MODEL },
     ids: { type: "string" },
+    minutes: { type: "string" }, // time budget: no new posts after this many minutes
     "dry-run": { type: "boolean", default: false },
     quiet: { type: "boolean", default: false },
   },
 });
 
 const posts = JSON.parse(await readFile(ARCHIVE_PATH, "utf8")).tweets;
+if (!args["dry-run"]) acquireLock(SIDECAR_PATH); // before loading: we rewrite the file from memory
 const sidecar = await loadSidecar(SIDECAR_PATH);
+if (!args["dry-run"]) saveOnSignal(SIDECAR_PATH, sidecar);
 const onlyIds = args.ids ? new Set(args.ids.split(",").map((s) => s.trim())) : null;
 
 const pending = posts
@@ -124,6 +130,8 @@ let gone = 0;
 let sinceSave = 0;
 let stopped = null;
 let next = 0;
+const offline = offlineGuard();
+const deadline = args.minutes ? started + Number(args.minutes) * 60_000 : Infinity;
 
 await Promise.all(
   Array.from({ length: Math.max(1, Number(args.concurrency)) }, async () => {
@@ -132,6 +140,9 @@ await Promise.all(
         stopped = `cost cap $${maxCost} reached`;
         break;
       }
+      if (isPaused()) stopped = "paused";
+      else if (Date.now() > deadline) stopped = `time budget ${args.minutes} min used`;
+      if (stopped) break;
       const { post, urls } = todo[next++];
       const id = String(post.id);
       const hash = mediaHash(urls);
@@ -139,6 +150,11 @@ await Promise.all(
       const images = await Promise.all(urls.map(toDataUrl));
       const dataUrls = images.filter((i) => i?.data).map((i) => i.data);
       const at = new Date().toISOString();
+      // No network (asleep, offline): leave the post pending — don't spend one of its 3 attempts.
+      if (!dataUrls.length && images.some((i) => isNetworkError(i?.error))) {
+        if (offline.fail()) stopped = "offline";
+        continue;
+      }
       if (!dataUrls.length) {
         if (images.every((i) => i?.gone)) {
           sidecar.items[id] = { v: PROMPT_VERSION, media: hash, at, unavailable: true };
@@ -159,6 +175,11 @@ await Promise.all(
           result = { description: null, cost: 0, error: String(err) };
         }
         spent += result.cost;
+        if (!result.description && isNetworkError(result.error)) {
+          if (offline.fail()) stopped = "offline";
+          continue;
+        }
+        offline.ok();
         if (result.description) {
           sidecar.items[id] = { v: PROMPT_VERSION, model: args.model, media: hash, at, d: guardProducts(result.description, post) };
           ok += 1;

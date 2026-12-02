@@ -14,7 +14,7 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { attachMediaInfo, normalizeBookmarkPayload } from "./lib/archive.mjs";
+import { joinMediaForIndex, normalizeBookmarkPayload } from "./lib/archive.mjs";
 import { buildKeywordIndex } from "./lib/search-core.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -23,8 +23,8 @@ const outputPath = join(root, "public/data/lunr-index.json");
 
 const payload = JSON.parse(await readFile(sourcePath, "utf8"));
 const posts = normalizeBookmarkPayload(payload);
-const mediaJoined = attachMediaInfo(posts, join(root, "public/data/media-enrich.json"));
-console.log(`media descriptions joined: ${mediaJoined}`);
+const mediaJoined = joinMediaForIndex(posts, root);
+console.log(`media descriptions joined into the index: ${mediaJoined}${mediaJoined ? "" : " (MEDIA_IN_INDEX off)"}`);
 const index = buildKeywordIndex(posts);
 // Atomic (temp + rename): a killed sync never leaves a torn file behind.
 await writeFile(`${outputPath}.tmp`, JSON.stringify(index.toJSON()));
