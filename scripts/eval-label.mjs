@@ -39,7 +39,17 @@ const MAX_RELEVANT = 8;
 const SNIPPET_CHARS = 600;
 
 const { values: args } = parseArgs({
-  options: { only: { type: "string" }, merge: { type: "boolean", default: false }, concurrency: { type: "string", default: "4" } },
+  options: {
+    only: { type: "string" },
+    merge: { type: "boolean", default: false },
+    concurrency: { type: "string", default: "4" },
+    // Re-label queries of this class that are already in eval-queries.json (from their drafts), e.g.
+    // "visual" once the image descriptions exist; --merge then REPLACES their relevant[].
+    relabel: { type: "string" },
+    // A second index (folder with the 4 search files) whose top 40 also joins the pool, e.g. the
+    // same data built WITHOUT media, so labels don't favor one index variant.
+    "extra-data": { type: "string" },
+  },
 });
 
 const [drafts, queries] = await Promise.all([
@@ -52,8 +62,17 @@ if (args.merge) {
   const proposals = JSON.parse(await readFile(PROPOSALS_PATH, "utf8"));
   let added = 0;
   const skipped = [];
+  let replaced = 0;
   for (const p of proposals) {
-    if (existing.has(p.query.toLowerCase())) continue;
+    if (existing.has(p.query.toLowerCase())) {
+      // A re-label: swap in the new relevant[] (only for the class that was re-labeled).
+      const q = queries.find((x) => x.query.toLowerCase() === p.query.toLowerCase());
+      if (p.relabeled && p.relevant.length && q) {
+        q.relevant = p.relevant;
+        replaced += 1;
+      }
+      continue;
+    }
     if (!p.relevant.length) {
       skipped.push(p.query);
       continue;
@@ -68,13 +87,16 @@ if (args.merge) {
   for (const q of queries) if (q.pair) pairCounts.set(q.pair, (pairCounts.get(q.pair) ?? 0) + 1);
   const final = queries.filter((q) => !q.pair || pairCounts.get(q.pair) === 2);
   await writeFile(QUERIES_PATH, JSON.stringify(final, null, 2) + "\n");
-  console.log(`merged ${added} queries (${final.length} total); dropped ${queries.length - final.length} half-pairs`);
+  console.log(`merged ${added} queries, re-labeled ${replaced} (${final.length} total); dropped ${queries.length - final.length} half-pairs`);
   if (skipped.length) console.log(`no grade-2 post, not merged: ${skipped.join(" | ")}`);
   process.exit(0);
 }
 
 const only = args.only ? new Set(args.only.split(",").map((s) => s.trim().toLowerCase())) : null;
-const todo = drafts.filter((d) => !existing.has(d.query.toLowerCase()) && (!only || only.has(d.query.toLowerCase())));
+const todo = drafts
+  .filter((d) => (args.relabel ? d.class === args.relabel && existing.has(d.query.toLowerCase()) : !existing.has(d.query.toLowerCase())))
+  .filter((d) => !only || only.has(d.query.toLowerCase()))
+  .map((d) => (args.relabel ? { ...d, relabeled: true } : d));
 console.log(`${todo.length} drafts to label`);
 
 const archive = JSON.parse(await readFile(join(root, "public/data/all-bookmarks.json"), "utf8"));
@@ -82,23 +104,44 @@ const posts = archive.tweets;
 const byId = new Map(posts.map((p) => [String(p.id), p]));
 const handleOf = (p) => String(p.author?.handle ?? "").toLowerCase();
 const fullText = (p) =>
-  [p.text, p.article?.title, p.article?.markdown?.slice(0, 2000), p.quoted?.text, ...(p.thread ?? []).map((t) => t.text)]
+  [
+    p.text,
+    p.article?.title,
+    p.article?.markdown?.slice(0, 2000),
+    p.quoted?.text,
+    ...(p.thread ?? []).map((t) => t.text),
+    ...((d) => (d ? [d.summary, (d.keywords ?? []).join(" "), d.visible_text] : []))(mediaSidecar[p.id]?.d),
+  ]
     .filter(Boolean)
     .join("\n")
     .toLowerCase();
 
 const { createLocalEngine, queryRewriter } = await import("./lib/local-search-engine.mjs");
 const engine = await createLocalEngine();
+const extraEngine = args["extra-data"] ? await createLocalEngine({ dataDir: args["extra-data"] }) : null;
 const expand = await queryRewriter();
 const rewritesCache = existsSync(REWRITES_CACHE_PATH) ? JSON.parse(await readFile(REWRITES_CACHE_PATH, "utf8")) : {};
 
 const apiKey = process.env.OPENROUTER_API_KEY ?? readRepoEnvLocal().OPENROUTER_API_KEY;
 if (!apiKey) throw new Error("OPENROUTER_API_KEY not set (env or .env.local)");
 
+// What the post's images/video show (scripts/enrich-media.mjs, enrich-video.mjs), so the judge can
+// grade a post that answers a query only through its image — not just its text.
+const mediaSidecar = existsSync(join(root, "public/data/media-enrich.json"))
+  ? JSON.parse(await readFile(join(root, "public/data/media-enrich.json"), "utf8")).items ?? {}
+  : {};
+function imageNote(p) {
+  const d = mediaSidecar[p.id]?.d;
+  if (!d) return "";
+  const products = (d.products_visible ?? []).map((x) => x.name).join(", ");
+  return `IMAGE SHOWS: ${d.summary}${products ? ` Visible: ${products}.` : ""}${d.visible_text ? ` Text in image: ${d.visible_text.slice(0, 160)}` : ""}`;
+}
+
 function describe(p) {
   const media = [...new Set((p.media ?? []).map((m) => m.type))].join("+") || "none";
   const body = [
     p.article?.title ? `ARTICLE: ${p.article.title}` : "",
+    imageNote(p),
     p.text,
     p.quoted?.text ? `QUOTING: ${p.quoted.text}` : "",
     p.thread?.length ? `THREAD: ${p.thread.map((t) => t.text).join(" / ")}` : "",
@@ -171,6 +214,17 @@ async function label(draft) {
     rewrites: expansion?.rewrites,
     limit: SEARCH_POOL,
   });
+  if (extraEngine) {
+    const extra = await extraEngine.search({
+      query: draft.query,
+      precision: draft.precision,
+      translation: expansion?.translation ?? undefined,
+      rewrites: expansion?.rewrites,
+      limit: SEARCH_POOL,
+    });
+    const seen = new Set(ranked.map((r) => r.id));
+    for (const r of extra) if (!seen.has(r.id)) ranked.push(r); // after the main index's ranks
+  }
   const terms = (draft.terms ?? []).map((t) => t.toLowerCase());
   const termHits = terms.length
     ? posts

@@ -502,5 +502,12 @@
       "LLM cost optimization reuse prompt prefix across requests",
       "prompt caching techniques reuse system prefix to reduce token costs"
     ]
+  },
+  "context engineering": {
+    "translation": null,
+    "rewrites": [
+      "context engineering for LLMs prompt design retrieval augmentation",
+      "context engineering techniques for RAG and agent tool use"
+    ]
   }
 }

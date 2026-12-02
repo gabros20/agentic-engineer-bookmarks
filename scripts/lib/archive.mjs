@@ -92,17 +92,34 @@ export function attachMediaInfo(posts, sidecarPath) {
 }
 
 /**
- * Whether the index builders join the media descriptions into the SEARCH INDEX (lunr fields, vectors,
- * rerank excerpt). OFF until the ranking is tuned: with all 6.7k image descriptions in, the eval gate
- * failed (2 Dec 2026: article-title 1.0 → 0.75, hu-en-pair −0.12, visual 0.55 → 0.48) — generic
- * descriptions compete with real text matches. The sidecar is still built, published and shown
- * (MCP `image`, the post view); only search ignores it. Override for experiments: XB_MEDIA_INDEX=1.
+ * Which parts of the SEARCH INDEX the media descriptions join. History: all parts at once first FAILED
+ * the gate (2 Dec 2026) — but the eval's labels had been judged from post text only, so a post found
+ * by its image counted as a miss, and one article title sat at #9 by a hair. With image-aware labels
+ * (scripts/eval-label.mjs --relabel) and the article title first in the rerank doc, lunr + rerank win.
+ * The sidecar is always built, published and shown (MCP `image`, the post view).
+ *
+ * Per part, because they behave differently: "lunr" (the `media`/`media_ocr` keyword fields),
+ * "rerank" (the [image: …] excerpt the cross-encoder reads), "vector" (one extra embedding per post +
+ * transcript chunks). DEFAULT_MEDIA_PARTS is what ships; XB_MEDIA_INDEX overrides it for experiments:
+ * "lunr,rerank", "all" / "1", or "none".
  */
-export const MEDIA_IN_INDEX = process.env.XB_MEDIA_INDEX === "1";
+// lunr + rerank since 2 Dec 2026 (eval with image-aware labels: overall recall@10 0.610 → 0.625,
+// MRR 0.736 → 0.743; visual 0.44 → 0.50, recommend 0.48 → 0.52, en-topic 0.62 → 0.65; no class down
+// > 0.05). "vector" is not tested yet (it also carries the video transcripts).
+const DEFAULT_MEDIA_PARTS = ["lunr", "rerank"];
+function mediaParts() {
+  const raw = process.env.XB_MEDIA_INDEX;
+  if (raw === undefined || raw === "") return new Set(DEFAULT_MEDIA_PARTS);
+  if (raw === "1" || raw === "all") return new Set(["lunr", "rerank", "vector"]);
+  if (raw === "0" || raw === "none") return new Set();
+  return new Set(raw.split(",").map((s) => s.trim()));
+}
+export const MEDIA_INDEX_PARTS = mediaParts();
+export const MEDIA_IN_INDEX = MEDIA_INDEX_PARTS.size > 0;
 
-/** attachMediaInfo for the index builders, honoring MEDIA_IN_INDEX. */
-export function joinMediaForIndex(posts, root) {
-  return MEDIA_IN_INDEX ? attachMediaInfo(posts, `${root}/public/data/media-enrich.json`) : 0;
+/** attachMediaInfo for one index builder ("lunr" | "rerank" | "vector"), honoring MEDIA_INDEX_PARTS. */
+export function joinMediaForIndex(posts, root, part) {
+  return MEDIA_INDEX_PARTS.has(part) ? attachMediaInfo(posts, `${root}/public/data/media-enrich.json`) : 0;
 }
 
 // ── app BookmarkPost -> xrelay ArchiveTweet (one-time legacy migration) ───────

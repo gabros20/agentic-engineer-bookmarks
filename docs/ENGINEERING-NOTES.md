@@ -459,3 +459,28 @@ parakeet-mlx), parakeet runs 6 files at a time with `--local-attention`, audio i
 concurrency is 6 fetchers / 4 describers (images: 4), each video batch waits while free memory
 (`kern.memorystatus_level`) < 20% and stops after 10 min of that, the hourly backlog tick skips
 below 30%, and the launchd plist sets `ProcessType Background` (next `autosync -- install`).
+
+**Media back in the index: lunr + rerank (2 Dec 2026, afternoon).** The morning's gate failure was
+mostly the eval, not the feature:
+1. Every label had been judged from post TEXT only, so a post that answers through its image counted
+   as a miss. `scripts/eval-label.mjs --relabel <class>` now shows the judge what the image shows
+   (`IMAGE SHOWS: …`) and pools candidates from the index with AND without media (`--extra-data`).
+   All draft-born classes re-labeled (visual, recommend, hu-en-pair, en-topic, paraphrase, entity).
+2. The one article-title "loss" was an exact title match sitting at #9: the rerank doc put the post
+   text first and cut the title off at 1,000 chars. Now the article title comes first in the rerank doc,
+   and `pinVerbatimMatches` (lib/search-pipeline.ts) moves posts containing a ≥4-word query verbatim
+   to the top (a pasted title or quote). Article-title MRR 0.78 → 1.00.
+3. The eval is deterministic (0/92 queries differ between identical runs); a mid-day shift was the
+   scheduled sync adding posts, so compare variants within one data snapshot.
+
+| variant (same labels, same data) | recall@10 | MRR@10 | visual | recommend | en-topic | paraphrase |
+|---|---|---|---|---|---|---|
+| no media | 0.610 | 0.736 | 0.44 | 0.48 | 0.62 | 0.61 |
+| rerank only | (earlier round) | | | | | |
+| lunr 1.3/0.4 + rerank | **0.625** | **0.743** | **0.50** | **0.52** | **0.65** | 0.56 |
+| lunr 0.6/0.2 + rerank | 0.598 | 0.725 | 0.57* | | | |
+| + rerank excerpt only for thin posts | 0.594 | 0.724 | 0.55* | | | |
+
+(* earlier label round.) Shipped: `DEFAULT_MEDIA_PARTS = ["lunr", "rerank"]`, accepted as the new
+`eval-reference.json`. The "vector" part (one embedding per description + video transcript chunks) is
+the next experiment; until it ships, transcripts are stored and shown but not searchable.

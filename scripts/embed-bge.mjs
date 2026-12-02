@@ -269,8 +269,8 @@ async function embedBatch(texts) {
 async function main() {
   const payload = JSON.parse(await readFile(sourcePath, "utf8"));
   const posts = normalizeBookmarkPayload(payload);
-  const mediaJoined = joinMediaForIndex(posts, root);
-  console.log(`media descriptions joined into the index: ${mediaJoined}${mediaJoined ? "" : " (MEDIA_IN_INDEX off)"}`);
+  const mediaJoined = joinMediaForIndex(posts, root, "vector");
+  console.log(`media descriptions joined into the index: ${mediaJoined}${mediaJoined ? "" : " (media is not in this part of the index: MEDIA_INDEX_PARTS)"}`);
 
   if (!DRY_RUN) console.log(`Embedding via ${TRANSPORT === "local" ? `local /embed (${EMBED_URL})` : "Workers AI REST"}.`);
   const specs = posts.flatMap(rawItemsForPost).map((spec) => ({ ...spec, fp: fingerprint(spec.text) }));

@@ -190,5 +190,43 @@ export async function runSearch(
   // 4. Rerank against the English translation of a non-English query, else the query's own words
   //    (NOT a rewrite: reranking an English query against a paraphrase drops exact-title hits).
   const reranked = await rerankWindow(ai, finalHybrid, rerankDocs, translation ?? q);
-  return reranked.slice(0, limit).map((r) => ({ id: r.id, score: r.score }));
+
+  // 5. A pasted title or quote wins: posts containing the whole query verbatim (≥ 4 words) go first.
+  const pinned = pinVerbatimMatches(reranked, rerankDocs, q);
+  return pinned.slice(0, limit).map((r) => ({ id: r.id, score: r.score }));
+}
+
+const normalizeForMatch = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFKC")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+/**
+ * Someone who pastes an article title ("How to Create the Right Skill for Your AI Agent") or a quote
+ * wants THAT post, but the cross-encoder reads mostly the post text, so an exact title match could sit
+ * at #9 (eval 2026-12). A query of ≥ VERBATIM_MIN_WORDS words found verbatim (case/punctuation-blind)
+ * in a candidate's rerank doc (author, text, article title + excerpt, quote, thread) moves to the top,
+ * keeping the reranked order among them and among the rest. Paraphrases never match verbatim.
+ */
+const VERBATIM_MIN_WORDS = 4;
+export function pinVerbatimMatches<T extends { id: string; score: number }>(
+  results: T[],
+  rerankDocs: Record<string, string>,
+  query: string,
+): T[] {
+  const phrase = normalizeForMatch(query);
+  if (phrase.split(" ").length < VERBATIM_MIN_WORDS) return results;
+  const hits: T[] = [];
+  const rest: T[] = [];
+  for (const r of results) {
+    const doc = rerankDocs[r.id];
+    if (doc && ` ${normalizeForMatch(doc)} `.includes(` ${phrase} `)) hits.push(r);
+    else rest.push(r);
+  }
+  if (!hits.length) return results;
+  const top = rest[0]?.score ?? 0;
+  // Keep scores monotonic for callers that read them: pinned posts sit just above the best of the rest.
+  return [...hits.map((r, i) => ({ ...r, score: Math.max(r.score, top + 0.001 * (hits.length - i)) })), ...rest];
 }

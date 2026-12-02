@@ -521,7 +521,7 @@ test("minMaxNormalize: empty array is a no-op", () => {
   assert.deepEqual(minMaxNormalize([]), []);
 });
 
-test("buildRerankDocText: assembles author prefix + text + articleTitle + first 300 chars of articleText + quoted text, whitespace-collapsed", () => {
+test("buildRerankDocText: assembles author prefix + articleTitle + text + first 300 chars of articleText + quoted text, whitespace-collapsed", () => {
   const post = {
     text: "hello   world",
     articleTitle: "My  Title",
@@ -532,8 +532,8 @@ test("buildRerankDocText: assembles author prefix + text + articleTitle + first 
   const docText = buildRerankDocText(post);
   assert.ok(!/\s{2,}/.test(docText), "no run of 2+ whitespace chars should survive collapsing");
   assert.ok(
-    docText.startsWith("@rauchg (Guillermo Rauch): hello world My Title"),
-    "fields should appear in authorPrefix, text, articleTitle, articleText, quoted order",
+    docText.startsWith("@rauchg (Guillermo Rauch): My Title hello world"),
+    "fields should appear in authorPrefix, articleTitle, text, articleText, quoted order (title first: a long post must not push it past the cap)",
   );
   assert.ok(docText.includes("x".repeat(300)), "first 300 chars of articleText should be included");
   assert.ok(!docText.includes("tail-beyond-300"), "articleText past the 300-char excerpt cap should not appear");
@@ -1016,6 +1016,20 @@ test("video: transcriptChunks groups parakeet sentences into ~30 s chunks with r
   const json = { sentences: [{ text: " a", start: 0.3 }, { text: " b", start: 12 }, { text: " c", start: 31.4 }, { text: " ", start: 40 }, { text: " d", start: 70 }] };
   assert.deepEqual(transcriptChunks(json), { text: "a b c d", chunks: [[0, "a b"], [31, "c"], [70, "d"]] });
   assert.deepEqual(transcriptChunks({}), { text: "", chunks: [] });
+});
+
+await testAsync("pinVerbatimMatches: a ≥4-word query found verbatim moves to the top; shorter queries and non-matches keep their order", async () => {
+  const jiti = createJiti(import.meta.url, { alias: { "@": repoRoot } });
+  const { pinVerbatimMatches } = await jiti.import(join(repoRoot, "lib/search-pipeline.ts"));
+  const results = [{ id: "a", score: 0.9 }, { id: "b", score: 0.8 }, { id: "c", score: 0.1 }];
+  const docs = { a: "@x: unrelated", b: "@y: other", c: "@z: How to Create the Right Skill — for your AI agent!" };
+  const pinned = pinVerbatimMatches(results, docs, "how to create the right skill for your AI agent");
+  assert.deepEqual(pinned.map((r) => r.id), ["c", "a", "b"]);
+  assert.ok(pinned[0].score > pinned[1].score, "scores stay monotonic");
+  assert.deepEqual(pinVerbatimMatches(results, docs, "right skill").map((r) => r.id), ["a", "b", "c"], "short queries never pin");
+  assert.deepEqual(pinVerbatimMatches(results, docs, "a skill for agents that writes tests").map((r) => r.id), ["a", "b", "c"]);
+  // word-boundary: "skill for your ai agentic" must not match "...ai agent"
+  assert.deepEqual(pinVerbatimMatches(results, docs, "the right skill for your ai agen").map((r) => r.id), ["a", "b", "c"]);
 });
 
 // ---- summary ---------------------------------------------------------------

@@ -477,8 +477,10 @@ export function buildRerankDocText(post) {
   const authorPrefix = screenName ? `@${screenName}${authorName ? ` (${authorName})` : ""}: ` : undefined;
   const parts = [
     authorPrefix,
-    post.text,
+    // The article title BEFORE the post text: long posts used to push it past DOC_TEXT_CHAR_CAP, so
+    // the cross-encoder (and the verbatim-title pin) never saw it.
     post.articleTitle,
+    post.text,
     post.articleText ? post.articleText.slice(0, ARTICLE_EXCERPT_CHARS) : undefined,
     post.quotedTweet?.text,
     post.mediaInfo ? `[image: ${mediaExcerpt(post).slice(0, MEDIA_EXCERPT_CHARS)}]` : undefined,
