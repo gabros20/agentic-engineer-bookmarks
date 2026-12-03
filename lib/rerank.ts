@@ -46,7 +46,7 @@
 // reuse it without dragging in the `@huggingface/transformers` dynamic import below (T2).
 // Re-exported here so existing importers of lib/rerank keep working unchanged.
 import { RERANK_WINDOW, RerankCandidate, blendRerankScores, minMaxNormalize } from "@/lib/rerank-core";
-import { mediaExcerpt, type MediaInfo } from "@/lib/media-text";
+import { mediaExcerpt, type MediaInfo, type MediaTranscript } from "@/lib/media-text";
 import { threadText } from "@/lib/thread-text";
 export { RERANK_WINDOW, minMaxNormalize };
 export type { RerankCandidate };
@@ -57,6 +57,9 @@ const ARTICLE_EXCERPT_CHARS = 300;
 const DOC_TEXT_CHAR_CAP = 1000;
 const THREAD_EXCERPT_CHARS = 300;
 const MEDIA_EXCERPT_CHARS = 250;
+// The start of a video's transcript: the cross-encoder can then confirm a match on what is SAID
+// (eval 2026-12: video-speech MRR 0.39 → 0.43).
+const TRANSCRIPT_EXCERPT_CHARS = 300;
 
 // Minimal call-signature types for the two loaded objects, matching the existing codebase
 // convention (see embedQueries's `extractor` cast in components/bookmarks-app.tsx) rather
@@ -156,6 +159,7 @@ export function buildRerankDocText(post: {
   quotedTweet?: { text?: string };
   thread?: Array<{ text?: string }>;
   mediaInfo?: MediaInfo;
+  mediaTranscript?: MediaTranscript;
 }): string {
   const screenName = post.author?.screenName;
   const authorName = post.author?.name;
@@ -169,6 +173,9 @@ export function buildRerankDocText(post: {
     post.articleText ? post.articleText.slice(0, ARTICLE_EXCERPT_CHARS) : undefined,
     post.quotedTweet?.text,
     post.mediaInfo ? `[image: ${mediaExcerpt(post).slice(0, MEDIA_EXCERPT_CHARS)}]` : undefined,
+    post.mediaTranscript?.chunks?.length
+      ? `[said: ${post.mediaTranscript.chunks.map((c) => c[1]).join(" ").slice(0, TRANSCRIPT_EXCERPT_CHARS)}]`
+      : undefined,
     post.thread?.length ? threadText(post).slice(0, THREAD_EXCERPT_CHARS) : undefined,
   ].filter((part): part is string => Boolean(part));
   const collapsed = parts.join(" ").replace(/\s+/g, " ").trim();

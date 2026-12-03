@@ -400,6 +400,7 @@ const ARTICLE_EXCERPT_CHARS = 300;
 const DOC_TEXT_CHAR_CAP = 1000;
 const THREAD_EXCERPT_CHARS = 300;
 const MEDIA_EXCERPT_CHARS = 250;
+const TRANSCRIPT_EXCERPT_CHARS = 300;
 
 let rerankerPromise = null;
 
@@ -485,6 +486,9 @@ export function buildRerankDocText(post) {
     post.articleText ? post.articleText.slice(0, ARTICLE_EXCERPT_CHARS) : undefined,
     post.quotedTweet?.text,
     post.mediaInfo ? `[image: ${mediaExcerpt(post).slice(0, MEDIA_EXCERPT_CHARS)}]` : undefined,
+    post.mediaTranscript?.chunks?.length
+      ? `[said: ${post.mediaTranscript.chunks.map((c) => c[1]).join(" ").slice(0, TRANSCRIPT_EXCERPT_CHARS)}]`
+      : undefined,
     post.thread?.length ? threadText(post).slice(0, THREAD_EXCERPT_CHARS) : undefined,
   ].filter(Boolean);
   const collapsed = parts.join(" ").replace(/\s+/g, " ").trim();

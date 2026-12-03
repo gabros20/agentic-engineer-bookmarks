@@ -1052,6 +1052,15 @@ test("video: speechKind comes from the transcript outcome, not the model's guess
   assert.equal(speechKind(false, undefined), "none");
 });
 
+test("F2 drift guard: TRANSCRIPT_EXCERPT_CHARS matches between lib/rerank.ts and search-core.mjs; the rerank doc carries a capped [said: …]", () => {
+  const ts = extractConst(readSrc("lib/rerank.ts"), "TRANSCRIPT_EXCERPT_CHARS");
+  const mjs = extractConst(readSrc("scripts/lib/search-core.mjs"), "TRANSCRIPT_EXCERPT_CHARS");
+  assert.equal(mjs, ts);
+  const doc = buildRerankDocText({ text: "a demo", author: { screenName: "a" }, mediaTranscript: { dur: 9, chunks: [[0, "W".repeat(ts + 50)]] } });
+  assert.ok(doc.includes("[said: W"));
+  assert.ok(!doc.includes("W".repeat(ts + 1)));
+});
+
 // ---- summary ---------------------------------------------------------------
 
 console.log(`\n${pass} passed, ${fail} failed`);

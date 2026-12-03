@@ -296,7 +296,9 @@ export async function relatedBookmarks(id: string, limit: number, filter?: Conte
   if (!seed) return null;
   const { relatedLocal } = await import("@/lib/server/search-engine");
   // Over-fetch so a content filter still leaves `limit` rows.
-  const near = await relatedLocal(seed.id, filter && filter !== "all" ? limit * 5 : limit);
+  // With a content filter, rank a deep pool: matching posts (e.g. repos) can be sparse among the
+  // nearest neighbours, and the scan covers the whole index either way (no extra cost).
+  const near = await relatedLocal(seed.id, filter && filter !== "all" ? 400 : limit);
   const results = near
     .map(({ id: nid, score }) => ({ post: byId.get(nid), score }))
     .filter((r): r is { post: BookmarkPost; score: number } => Boolean(r.post) && matchesContentFilter(r.post as BookmarkPost, filter))
