@@ -467,6 +467,26 @@ async function runChecks() {
     }
   }
 
+  // OpenRouter: the image/video descriptions are paid per call, and an API KEY can carry its own
+  // spending limit separate from the account balance (it silently stopped the backfill at $2 once).
+  {
+    const key = env.OPENROUTER_API_KEY ?? readRepoEnvLocal().OPENROUTER_API_KEY;
+    if (!key) add("warn", "OpenRouter", "no OPENROUTER_API_KEY (.env.local) — images and videos aren't described");
+    else {
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/key", { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20_000) });
+        const k = (await res.json()).data;
+        const left = k?.limit_remaining;
+        if (!res.ok) add("warn", "OpenRouter", `key check failed (HTTP ${res.status})`);
+        else if (left !== null && left !== undefined && left < 1) {
+          add("warn", "OpenRouter", `key limit nearly used: $${left.toFixed(2)} left of $${k.limit} — descriptions stop at $0`, "raise it: openrouter.ai → Settings → API Keys → Limit");
+        } else add("ok", "OpenRouter", `key ok · used $${(k?.usage ?? 0).toFixed(2)}${k?.limit ? ` of $${k.limit} limit` : " (no key limit)"}`);
+      } catch (err) {
+        add("warn", "OpenRouter", `could not check (${err?.cause?.code ?? err.message})`);
+      }
+    }
+  }
+
   // Media enrichment: images need only OpenRouter; videos also need ffmpeg + parakeet-mlx (local speech).
   {
     const { toolPath } = await import("./lib/media-enrich/video.mjs");

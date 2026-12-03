@@ -22,6 +22,7 @@ import { parseArgs } from "node:util";
 import { STATE_DIR, readRepoEnvLocal } from "./lib/autosync-config.mjs";
 import { PROMPT_VERSION, SYSTEM_PROMPT, guardProducts, imagesOf, normalizeDescription, userContent } from "./lib/media-enrich/schema.mjs";
 import { acquireLock, isNetworkError, isPaused, loadSidecar, mediaHash, needsWork, offlineGuard, runInBackgroundClass, saveOnSignal, saveSidecar } from "./lib/media-enrich/store.mjs";
+import { toolPath } from "./lib/media-enrich/video.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ARCHIVE_PATH = join(root, "public/data/all-bookmarks.json");
@@ -46,6 +47,7 @@ const { values: args } = parseArgs({
 
 runInBackgroundClass(); // a polite background job: efficiency cores, low-priority I/O
 const posts = JSON.parse(await readFile(ARCHIVE_PATH, "utf8")).tweets;
+const videoStageAvailable = ["ffmpeg", "parakeet-mlx"].every((tool) => toolPath(tool) !== tool);
 if (!args["dry-run"]) acquireLock(SIDECAR_PATH); // before loading: we rewrite the file from memory
 const sidecar = await loadSidecar(SIDECAR_PATH);
 if (!args["dry-run"]) saveOnSignal(SIDECAR_PATH, sidecar);
@@ -55,6 +57,10 @@ const pending = posts
   .filter((p) => (onlyIds ? onlyIds.has(String(p.id)) : true))
   .map((p) => ({ post: p, urls: imagesOf(p) }))
   .filter(({ urls }) => urls.length > 0)
+  // Video posts belong to the video stage (frames + transcript), which runs right after and would
+  // replace a thumbnail description: describing it here pays twice. Only without the video tools is
+  // the thumbnail the description.
+  .filter(({ post }) => onlyIds || !videoStageAvailable || !(post.media ?? []).some((m) => m.type === "video"))
   .filter(({ post, urls }) => onlyIds || needsWork(sidecar.items[post.id], PROMPT_VERSION, mediaHash(urls)))
   .sort((a, b) => String(b.post.createdAtISO).localeCompare(String(a.post.createdAtISO)));
 const limit = args.limit ? Number(args.limit) : pending.length;

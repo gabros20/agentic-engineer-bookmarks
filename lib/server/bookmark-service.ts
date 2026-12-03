@@ -286,6 +286,26 @@ export async function getBookmark(id: string) {
 }
 
 /**
+ * "More like this": the posts nearest to one bookmark in the semantic index (its own vectors, no
+ * model call — so not metered), as compact hits with a similarity score. Null when the id is unknown.
+ * For research: expand from a strong hit to its neighbourhood without guessing new query words.
+ */
+export async function relatedBookmarks(id: string, limit: number, filter?: ContentFilter) {
+  const { byId } = await loadArchive();
+  const seed = byId.get(id.trim());
+  if (!seed) return null;
+  const { relatedLocal } = await import("@/lib/server/search-engine");
+  // Over-fetch so a content filter still leaves `limit` rows.
+  const near = await relatedLocal(seed.id, filter && filter !== "all" ? limit * 5 : limit);
+  const results = near
+    .map(({ id: nid, score }) => ({ post: byId.get(nid), score }))
+    .filter((r): r is { post: BookmarkPost; score: number } => Boolean(r.post) && matchesContentFilter(r.post as BookmarkPost, filter))
+    .slice(0, limit)
+    .map(({ post, score }) => ({ ...toSearchHit(post), similarity: score }));
+  return { seed: toSearchHit(seed), count: results.length, results };
+}
+
+/**
  * Load the archive + the search index ahead of the first search (both are ~30–45 MB cold). The MCP
  * route fires this after every authenticated request, so a client's initialize / tools/list warms the
  * instance before its first search_bookmarks (a cold first search could outrun the client's timeout).

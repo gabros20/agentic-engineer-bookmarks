@@ -1,5 +1,6 @@
 import {
   buildSearchData,
+  relatedPosts,
   runSearch,
   type LoadedSearchData,
   type PackedMeta,
@@ -144,4 +145,10 @@ export async function warmSearchEngine(): Promise<{ ok: boolean; version?: strin
     console.error("[search-engine] warm-up failed:", err);
     return { ok: false, ms: Date.now() - t0 };
   }
+}
+
+/** "More like this" for one post from the loaded index (lib/search-pipeline.ts relatedPosts). */
+export async function relatedLocal(id: string, limit = 20): Promise<Array<{ id: string; score: number }>> {
+  const loaded = await ensureData();
+  return relatedPosts(loaded.data, id, limit);
 }

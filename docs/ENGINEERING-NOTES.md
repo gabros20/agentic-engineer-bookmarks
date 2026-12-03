@@ -517,3 +517,21 @@ known-item queries a small model wrote from what is SAID in a video, avoiding th
 
 Cost: 22.4k vectors (bin 23 MB), lunr 55 MB (the media fields doubled it), engine heap ~525 MB, CPU per
 search ~120 ms exact / ~320 ms broad (M3 Pro), end-to-end p50 ~1 s (unchanged: model calls dominate).
+
+## 16. Research through the MCP + sync verified end to end (3 Dec 2026)
+
+**Sync.** A forced `auto-sync.mjs` run did the whole chain in ~3 min: pull (+4) → describe images (27)
+→ videos (16, local transcription) → sync-bge → upload-r2 → relay serves the new version → heartbeat.
+The image step now skips video posts when ffmpeg + parakeet-mlx are installed (the video step right
+after would replace the thumbnail description: paying twice). Doctor gained an OpenRouter check
+(key usage vs its own limit). The agent was reinstalled (`ProcessType Background`).
+
+**MCP for research.** Hits carry `kind` (article/video/image/text) and up to 3 `links`; get_bookmark
+returns every link, the quoted post, and for media the description, spoken topics and a timestamped
+transcript excerpt. New content filters: `video`, `image`, `repo` (GitHub/GitLab/HF/npm/PyPI), `link`.
+Links include the author's thread replies ("repo in the first reply"): posts with a repo link 616 →
+2,003; the lunr `url` field indexes them too (eval 0.6385 → 0.6396, gate PASS). New tool
+`related_bookmarks` ("more like this" from the post's own vectors: no model call, not metered,
+~100 ms). The server instructions now describe a research workflow (several phrasings, filters,
+get_bookmark on the best, related_bookmarks to widen, collect links, say when nothing is there).
+The post view says "In the video" for videos, shows the spoken topics and a collapsible transcript.

@@ -230,3 +230,22 @@ export function pinVerbatimMatches<T extends { id: string; score: number }>(
   // Keep scores monotonic for callers that read them: pinned posts sit just above the best of the rest.
   return [...hits.map((r, i) => ({ ...r, score: Math.max(r.score, top + 0.001 * (hits.length - i)) })), ...rest];
 }
+
+/**
+ * Posts most similar to a given post ("more like this"), straight from its stored vectors: no
+ * embedding call, no rerank, so it is free and fast. Uses up to 3 of the post's vectors (the post
+ * itself first, then e.g. its image description or an article chunk), max-pooled per candidate like a
+ * multi-variant query. Scores are cosine similarity (0..1). [] when the id isn't in the index.
+ */
+export function relatedPosts(data: LoadedSearchData, id: string, limit = 20): Array<{ id: string; score: number }> {
+  const parts = data.index.items.filter((item) => item.id === id);
+  if (!parts.length) return [];
+  const ordered = [...parts.filter((p) => p.part === undefined), ...parts.filter((p) => p.part !== undefined)].slice(0, 3);
+  // Stored vectors are int8 = normalized float × 127: back to floats for the query side.
+  const queries = ordered.map((item) => Array.from(item.embedding as unknown as Int8Array, (v) => v / 127));
+  return multiVectorSearch(data.index, queries)
+    .filter((r) => r.id !== id)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, Math.max(1, Math.floor(limit)))
+    .map((r) => ({ id: r.id, score: Number((r.score / 127).toFixed(4)) }));
+}

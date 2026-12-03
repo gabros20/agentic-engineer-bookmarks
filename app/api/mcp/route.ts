@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { MCP_RESOURCE, MCP_SCOPE, auth } from "@/lib/auth";
-import { BookmarkServiceError, getBookmark, searchBookmarks, warmBookmarkService } from "@/lib/server/bookmark-service";
+import { BookmarkServiceError, getBookmark, relatedBookmarks, searchBookmarks, warmBookmarkService } from "@/lib/server/bookmark-service";
 
 // ---------------------------------------------------------------------------
 // MCP server — the web app's bookmark search, exposed to MCP clients (Claude
@@ -48,9 +48,9 @@ const searchInputSchema = z.object({
     ),
   limit: z.number().int().min(1).max(60).default(20).describe("Max results (default 20, max 60)."),
   filter: z
-    .enum(["all", "article", "media", "text"])
+    .enum(["all", "article", "media", "video", "image", "repo", "link", "text"])
     .default("all")
-    .describe("Content type: article = X Articles/long-form, media = has images/video, text = no media."),
+    .describe("Content type: article = X Articles/long-form, media = has images or video, video = has a video, image = has photos, repo = links to a code/model repo (GitHub, GitLab, Hugging Face), link = links to any external page, text = no media."),
   from: z.string().max(40).optional().describe("Only posts by this X handle (with or without @)."),
   after: z.string().max(10).optional().describe("Only posts on/after this date (YYYY-MM or YYYY-MM-DD)."),
   before: z.string().max(10).optional().describe("Only posts before this date (YYYY-MM or YYYY-MM-DD)."),
@@ -60,11 +60,26 @@ const getBookmarkInputSchema = z.object({
   id: z.string().min(1).max(40).describe("Bookmark id, as returned by search_bookmarks."),
 });
 
+const relatedInputSchema = z.object({
+  id: z.string().min(1).max(40).describe("A bookmark id (from search_bookmarks) to find posts similar to."),
+  limit: z.number().int().min(1).max(40).default(15).describe("Max results (default 15, max 40)."),
+  filter: searchInputSchema.shape.filter,
+});
+
 const SERVER_INSTRUCTIONS = [
-  "Private archive of the user's X (Twitter) bookmarks — mostly AI agents, LLMs and coding tools.",
-  "Use search_bookmarks to find posts (it returns short excerpts + ids), then get_bookmark for the",
-  "full text of the most relevant ones (X Articles can be long). Cite posts by their url.",
-  "search_bookmarks is metered (daily quota shared with the web app); get_bookmark is free.",
+  "Private archive of the user's X (Twitter) bookmarks: AI agents, LLMs, coding tools, design and UI",
+  "references, product launches. Images and videos are searchable by what they SHOW and what is SAID in",
+  "them (vision descriptions + transcripts).",
+  "Tools: search_bookmarks (metered: shares the user's daily search quota) finds posts and returns",
+  "excerpts, kind (article/video/image/text), links and an image summary; get_bookmark (free) returns",
+  "the full post: article body, the author's thread, every link (repos!), the quoted post, and for",
+  "media the description + transcript excerpt; related_bookmarks (free) lists posts similar to one id.",
+  "For research ('what tools exist for X', 'find references/prior art for Y'): run several searches with",
+  "different wording (the user's words, synonyms, the tool category, a narrower variant; broad for",
+  "topics, exact for names/handles), use filter=repo for code, filter=video or image for design",
+  "references, after:/before: for recency; then get_bookmark on the strongest hits, related_bookmarks",
+  "to widen from the best one, and collect links. Cite posts by their url; say when the archive has",
+  "nothing on a point instead of guessing.",
 ].join(" ");
 
 function json(value: unknown) {
@@ -119,9 +134,10 @@ function buildServer(authInfo: AuthInfo | undefined): McpServer {
     {
       title: "Get bookmark",
       description:
-        "Fetch one bookmark in full by id: complete post text, X Article title + body (markdown), author, " +
-        "date, metrics, url and (when described) `image`: what the images show and the text visible in " +
-        "them. Does not count against the search quota.",
+        "Fetch one bookmark in full by id: complete post text, X Article title + body (markdown), the " +
+        "author's thread, every external link (repos, docs), the quoted post, author, date, metrics, url and " +
+        "(when described) `image`: what the images/video show, visible text, spoken topics and a timestamped " +
+        "transcript excerpt. Does not count against the search quota.",
       inputSchema: getBookmarkInputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -130,6 +146,28 @@ function buildServer(authInfo: AuthInfo | undefined): McpServer {
       try {
         const bookmark = await getBookmark(id);
         return bookmark ? json(bookmark) : toolError(`No bookmark with id ${id}.`);
+      } catch (err) {
+        return toolError(serviceErrorMessage(err));
+      }
+    },
+  );
+
+  server.registerTool(
+    "related_bookmarks",
+    {
+      title: "Related bookmarks",
+      description:
+        "Posts most similar to one bookmark (by meaning, incl. what its images/video show), with a " +
+        "similarity score. Use it to widen research from a strong hit without guessing new query words. " +
+        "Optional content filter (e.g. repo). Does not count against the search quota.",
+      inputSchema: relatedInputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ id, limit, filter }) => {
+      if (!userId) return toolError("Unauthorized.");
+      try {
+        const related = await relatedBookmarks(id, limit, filter);
+        return related ? json(related) : toolError(`No bookmark with id ${id}.`);
       } catch (err) {
         return toolError(serviceErrorMessage(err));
       }

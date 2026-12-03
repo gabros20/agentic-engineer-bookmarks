@@ -11,6 +11,8 @@ import { loadArchive } from "@/lib/server/bookmark-service";
 // archive (lib/server/bookmark-service loadArchive joins the sidecar), so it's a map lookup.
 export const runtime = "nodejs";
 
+const TRANSCRIPT_CHARS = 20_000;
+
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUser();
   if (!gate.ok) return gate.response;
@@ -20,9 +22,16 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
   try {
     const { byId } = await loadArchive();
-    const media = byId.get(id)?.mediaInfo;
+    const post = byId.get(id);
+    const media = post?.mediaInfo;
     if (!media) return NextResponse.json({ image: null }, { status: 404, headers: { "cache-control": "private, max-age=300" } });
-    return NextResponse.json({ image: imageDetail(media) }, { headers: { "cache-control": "private, max-age=300" } });
+    // A video's transcript as [startSec, text] chunks (capped: a 45-min talk is ~40k chars).
+    let budget = TRANSCRIPT_CHARS;
+    const transcript = (post.mediaTranscript?.chunks ?? []).filter(([, text]) => (budget -= text.length) > 0);
+    return NextResponse.json(
+      { image: imageDetail(media), transcript: transcript.length ? transcript : null },
+      { headers: { "cache-control": "private, max-age=300" } },
+    );
   } catch (err) {
     console.error("[archive/image] failed:", err);
     return NextResponse.json({ error: "unavailable" }, { status: 503 });

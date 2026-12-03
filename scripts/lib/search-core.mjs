@@ -120,7 +120,8 @@ export function buildKeywordIndex(posts) {
         text: post.text,
         title: post.articleTitle ?? "",
         author: `${post.author.name} ${post.author.screenName}`,
-        url: (post.urls ?? []).join(" "),
+        // The post's links and its author's thread replies' (where "repo in the first reply" lives).
+        url: [...(post.urls ?? []), ...(post.thread ?? []).flatMap((t) => t.urls ?? [])].join(" "),
         article: (post.articleText ?? "").slice(0, ARTICLE_INDEX_CHAR_LIMIT),
         thread: threadText(post).slice(0, ARTICLE_INDEX_CHAR_LIMIT),
         quoted: [post.quotedTweet?.text, post.quotedTweet?.author?.name, post.quotedTweet?.author?.screenName]

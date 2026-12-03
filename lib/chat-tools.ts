@@ -20,7 +20,7 @@ export const searchBookmarksInputSchema = z.object({
     .default(35)
     .describe("Maximum results to return (default 35, max 60). Raise it for broad/enumerative questions."),
   filter: z
-    .enum(["all", "article", "media", "text"])
+    .enum(["all", "article", "media", "video", "image", "repo", "link", "text"])
     .default("all")
     .describe("Optional content-type filter"),
 });
@@ -40,6 +40,10 @@ export const searchBookmarksResultSchema = z.object({
       createdAt: z.string().optional(),
       likes: z.number().optional(),
       bookmarks: z.number().optional(),
+      /** article | video | image | text — what the post is, at a glance. */
+      kind: z.string().optional(),
+      /** External links in the post (repos, tools, docs), up to 3. */
+      links: z.array(z.string()).optional(),
       /** What the post's images show (vision-model summary), when described. */
       image: z.string().optional(),
     }),
@@ -66,6 +70,10 @@ export const getBookmarkResultSchema = z.object({
       articleText: z.string().optional(),
       /** The author's own continuation (their thread), one string per post, oldest first. */
       thread: z.array(z.string()).optional(),
+      /** Every external link in the post (expanded): repos, tools, docs, papers. */
+      links: z.array(z.string()).optional(),
+      /** The post it quotes, if any. */
+      quoted: z.object({ author: z.string(), text: z.string(), url: z.string().optional() }).optional(),
       /** What the post's images show (vision-model description), when described. */
       image: z
         .object({

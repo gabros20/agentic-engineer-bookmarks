@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, BadgeCheck, BookOpenText, Check, ChevronDown, ChevronLeft, ChevronRight, Image as ImageIcon, Link2, ListTree, Quote, Sparkles, Star, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, BookOpenText, Check, ChevronDown, ChevronLeft, ChevronRight, Film, Image as ImageIcon, Link2, ListTree, Quote, Sparkles, Star, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -189,7 +189,7 @@ export function BookmarkDetail({
                   </div>
                 ) : null}
 
-                {post.media?.length ? <ImageNotes key={post.id} postId={post.id} label={t("detail.image")} /> : null}
+                {post.media?.length ? <ImageNotes key={post.id} postId={post.id} isVideo={post.media.some((m) => m.type === "video")} /> : null}
 
                 {post.articleText ? (
                   <section className="mt-7 border-t border-[color:var(--color-hairline)] pt-5">
@@ -413,36 +413,75 @@ function FooterButton({ label, onClick, pressed, children }: { label: string; on
   );
 }
 
-type ImageNote = { summary: string; shows?: string[]; visibleText?: string; purpose?: string };
+type ImageNote = { summary: string; shows?: string[]; visibleText?: string; purpose?: string; spokenTopics?: string[] };
+type TranscriptChunk = [number, string];
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 /**
- * What the post's images show, from the vision-model description (scripts/enrich-media.mjs), fetched
- * when the post opens. Renders nothing until it arrives, or at all for a post not yet described: the
- * images above are the content; this is the searchable reading of them, kept quiet and small.
+ * What the post's images or video show (vision-model description, scripts/enrich-media.mjs /
+ * enrich-video.mjs) and, for a video with speech, what is said in it (local transcript), fetched when
+ * the post opens. Renders nothing until it arrives, or at all for a post not yet described: the media
+ * above is the content; this is the searchable reading of it, kept quiet and small.
  */
-function ImageNotes({ postId, label }: { postId: string; label: string }) {
+function ImageNotes({ postId, isVideo }: { postId: string; isVideo: boolean }) {
+  const { t } = useLanguage();
   const [note, setNote] = useState<ImageNote | null>(null);
+  const [transcript, setTranscript] = useState<TranscriptChunk[] | null>(null);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     fetch(`/api/archive/image/${postId}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { image?: ImageNote | null } | null) => setNote(data?.image ?? null))
+      .then((data: { image?: ImageNote | null; transcript?: TranscriptChunk[] | null } | null) => {
+        setNote(data?.image ?? null);
+        setTranscript(data?.transcript?.length ? data.transcript : null);
+      })
       .catch(() => {});
     return () => controller.abort();
   }, [postId]);
 
   if (!note) return null;
+  const label = isVideo ? t("detail.video") : t("detail.image");
   return (
     <section className="mt-5 rounded-2xl p-4 ring-1 ring-[color:var(--color-hairline-soft)]" aria-label={label}>
       <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-muted)]">
-        <ImageIcon size={12} />
+        {isVideo ? <Film size={12} /> : <ImageIcon size={12} />}
         {label}
       </div>
       <p lang="en" className="mt-2 text-[15px] leading-[1.55] text-[color:var(--color-body)]">
         {note.summary}
         {note.purpose ? ` ${note.purpose}` : ""}
       </p>
+      {note.spokenTopics?.length ? (
+        <p lang="en" className="mt-2 text-sm leading-[1.5] text-[color:var(--color-muted)]">
+          <span className="font-medium text-[color:var(--color-body)]">{t("detail.talksAbout")}:</span> {note.spokenTopics.join(" · ")}
+        </p>
+      ) : null}
+      {transcript ? (
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => setTranscriptOpen((open) => !open)}
+            aria-expanded={transcriptOpen}
+            className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-[color:var(--color-ink)] hover:underline"
+          >
+            {t("detail.transcript")}
+            <ChevronDown size={15} className={`transition-transform ${transcriptOpen ? "rotate-180" : ""}`} />
+          </button>
+          {transcriptOpen ? (
+            <ol lang="en" className="mt-2 grid max-h-80 gap-2 overflow-y-auto pr-1 text-sm leading-[1.55] text-[color:var(--color-body)]">
+              {transcript.map(([at, text]) => (
+                <li key={at} className="grid grid-cols-[3rem_1fr] gap-2">
+                  <span className="pt-px font-mono text-xs tabular-nums text-[color:var(--color-muted)]">{mmss(at)}</span>
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </div>
+      ) : null}
       {note.shows?.length ? (
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {note.shows.slice(0, 12).map((name) => (

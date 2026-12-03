@@ -66,8 +66,33 @@ export function matchesOperators(
 export function matchesContentFilter(post: BookmarkPost, filter: ContentFilter | undefined): boolean {
   if (filter === "article") return Boolean(post.articleTitle || post.articleText);
   if (filter === "media") return (post.media?.length ?? 0) > 0;
+  if (filter === "video") return (post.media ?? []).some((m) => m.type === "video");
+  if (filter === "image") return (post.media ?? []).some((m) => m.type === "photo");
+  if (filter === "repo") return externalLinks(post).some((url) => REPO_HOST.test(url));
+  if (filter === "link") return externalLinks(post).length > 0;
   if (filter === "text") return !post.media?.length;
   return true;
+}
+
+// Code/model repositories: what "find me the repo" research wants.
+const REPO_HOST = /^https?:\/\/(www\.)?(github\.com|gitlab\.com|huggingface\.co|codeberg\.org|npmjs\.com|pypi\.org)\//i;
+
+/**
+ * The post's external links (expanded by xrelay), its own first and then its author's thread replies
+ * (where repo links usually live: "repo in the first reply"), minus links back to X itself, deduped.
+ * Counting the thread lifts posts with a repo link from 616 to 2,003 (Dec 2026).
+ */
+export function externalLinks(post: BookmarkPost): string[] {
+  const all = [...(post.urls ?? []), ...(post.thread ?? []).flatMap((t) => t.urls ?? [])];
+  return [...new Set(all.filter((url) => /^https?:\/\//.test(url) && !/^https?:\/\/(www\.)?(x|twitter)\.com\//i.test(url)))];
+}
+
+/** article | video | image | text — what a post is, at a glance. */
+export function postKind(post: BookmarkPost): "article" | "video" | "image" | "text" {
+  if (post.articleTitle || post.articleText) return "article";
+  if ((post.media ?? []).some((m) => m.type === "video")) return "video";
+  if (post.media?.length) return "image";
+  return "text";
 }
 
 export function postUrl(post: BookmarkPost): string {
@@ -86,6 +111,8 @@ export function toSearchHit(post: BookmarkPost): SearchBookmarksResult["results"
     createdAt: post.createdAtISO ?? post.createdAt,
     likes: post.metrics?.likes,
     bookmarks: post.metrics?.bookmarks,
+    kind: postKind(post),
+    ...(externalLinks(post).length ? { links: externalLinks(post).slice(0, 3) } : {}),
     ...(post.mediaInfo?.summary ? { image: post.mediaInfo.summary.slice(0, 200) } : {}),
   };
 }
@@ -123,6 +150,18 @@ export function toBookmarkDetail(post: BookmarkPost): NonNullable<GetBookmarkRes
     articleTitle: post.articleTitle,
     articleText: post.articleText,
     ...(post.thread?.length ? { thread: post.thread.map((p) => p.text ?? "") } : {}),
+    ...(externalLinks(post).length ? { links: externalLinks(post) } : {}),
+    ...(post.quotedTweet?.text
+      ? {
+          quoted: {
+            author: post.quotedTweet.author?.screenName ? `@${post.quotedTweet.author.screenName}` : (post.quotedTweet.author?.name ?? ""),
+            text: post.quotedTweet.text,
+            ...(post.quotedTweet.id && post.quotedTweet.author?.screenName
+              ? { url: `https://x.com/${post.quotedTweet.author.screenName}/status/${post.quotedTweet.id}` }
+              : {}),
+          },
+        }
+      : {}),
     ...(post.mediaInfo ? { image: imageDetail(post.mediaInfo, post.mediaTranscript) } : {}),
     url: postUrl(post),
     createdAt: post.createdAtISO ?? post.createdAt,

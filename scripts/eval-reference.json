@@ -1,25 +1,23 @@
 {
-  "generated_at": "2026-12-03T20:13:01.369Z",
+  "generated_at": "2026-12-03T20:19:45.352Z",
   "engine": "local",
   "rewrites": true,
   "model": "@cf/baai/bge-m3",
   "rerank_model": "@cf/baai/bge-reranker-base",
-  "index_count": 8058,
-  "vector_count": 22447,
+  "index_count": 8062,
+  "vector_count": 22488,
   "query_count": 106,
   "classes_filter": null,
   "gate": {
     "compared_to": "scripts/eval-reference.json",
-    "passed": false,
-    "class_regressions": [
-      "paraphrase: recall@10 0.4093 vs 0.5611 (Δ -0.1518)"
-    ]
+    "passed": true,
+    "class_regressions": []
   },
   "overall": {
     "n": 106,
-    "recall10": 0.6385,
+    "recall10": 0.6396,
     "mrr10": 0.7198,
-    "ndcg10": 0.5893,
+    "ndcg10": 0.5897,
     "author_p10": 0.775
   },
   "by_class": {
@@ -33,7 +31,7 @@
       "n": 15,
       "recall10": 0.66,
       "mrr10": 0.8333,
-      "ndcg10": 0.6567
+      "ndcg10": 0.6539
     },
     "entity-mention": {
       "n": 3,
@@ -75,9 +73,9 @@
     },
     "recommend": {
       "n": 12,
-      "recall10": 0.5403,
+      "recall10": 0.5507,
       "mrr10": 0.6389,
-      "ndcg10": 0.4972
+      "ndcg10": 0.5042
     },
     "video-speech": {
       "n": 14,
@@ -164,9 +162,9 @@
     "p90ResultCount": 68
   },
   "latency_ms": {
-    "p50": 995,
-    "p90": 1474,
-    "max": 2027
+    "p50": 939,
+    "p90": 1288,
+    "max": 2070
   },
   "per_query": [
     {
@@ -177,7 +175,7 @@
       "mrr10": 1,
       "ndcg10": 0.8503449055347546,
       "resultCount": 43,
-      "ms": 1147
+      "ms": 1152
     },
     {
       "query": "vector database",
@@ -186,8 +184,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 52,
-      "ms": 1137
+      "resultCount": 51,
+      "ms": 711
     },
     {
       "query": "retrieval augmented generation",
@@ -197,7 +195,7 @@
       "mrr10": 1,
       "ndcg10": 0.6131471927654584,
       "resultCount": 46,
-      "ms": 1724
+      "ms": 1140
     },
     {
       "query": "LLM fine-tuning techniques",
@@ -207,7 +205,7 @@
       "mrr10": 1,
       "ndcg10": 0.9197207891481876,
       "resultCount": 46,
-      "ms": 1442
+      "ms": 743
     },
     {
       "query": "claude code best practices",
@@ -216,8 +214,8 @@
       "recall10": 1,
       "mrr10": 0.5,
       "ndcg10": 0.6309297535714575,
-      "resultCount": 46,
-      "ms": 1399
+      "resultCount": 42,
+      "ms": 756
     },
     {
       "query": "context engineering",
@@ -225,9 +223,9 @@
       "precision": "exact",
       "recall10": 0.875,
       "mrr10": 1,
-      "ndcg10": 0.9156857657441143,
-      "resultCount": 70,
-      "ms": 741
+      "ndcg10": 0.8735286486161714,
+      "resultCount": 71,
+      "ms": 981
     },
     {
       "query": "multi-agent orchestration",
@@ -237,7 +235,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 57,
-      "ms": 1093
+      "ms": 983
     },
     {
       "query": "AI coding agent swarm",
@@ -246,8 +244,8 @@
       "recall10": 0,
       "mrr10": 0,
       "ndcg10": 0,
-      "resultCount": 65,
-      "ms": 1823
+      "resultCount": 64,
+      "ms": 984
     },
     {
       "query": "hogyan működik a Model Context Protocol",
@@ -257,7 +255,7 @@
       "mrr10": 1,
       "ndcg10": 0.8503449055347546,
       "resultCount": 37,
-      "ms": 1286
+      "ms": 1242
     },
     {
       "query": "mi az a vektor adatbázis",
@@ -267,7 +265,7 @@
       "mrr10": 0.5,
       "ndcg10": 0.6309297535714575,
       "resultCount": 40,
-      "ms": 1477
+      "ms": 985
     },
     {
       "query": "kódellenőrzés AI ügynökökkel",
@@ -277,7 +275,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 76,
-      "ms": 1474
+      "ms": 1124
     },
     {
       "query": "önjavító AI ügynök rendszer",
@@ -286,8 +284,8 @@
       "recall10": 0,
       "mrr10": 0,
       "ndcg10": 0,
-      "resultCount": 52,
-      "ms": 1202
+      "resultCount": 49,
+      "ms": 962
     },
     {
       "query": "több ügynökös orchestration",
@@ -297,7 +295,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 52,
-      "ms": 928
+      "ms": 852
     },
     {
       "query": "akshay_pachaar",
@@ -307,7 +305,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 53,
-      "ms": 497,
+      "ms": 606,
       "author_p10": 1
     },
     {
@@ -318,7 +316,7 @@
       "mrr10": 0.3333333333333333,
       "ndcg10": 0.5676818677290053,
       "resultCount": 50,
-      "ms": 1092,
+      "ms": 471,
       "author_p10": 0.7
     },
     {
@@ -329,7 +327,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 47,
-      "ms": 738,
+      "ms": 1026,
       "author_p10": 1
     },
     {
@@ -340,7 +338,7 @@
       "mrr10": 1,
       "ndcg10": 0.6929852696575347,
       "resultCount": 58,
-      "ms": 628,
+      "ms": 540,
       "author_p10": 0.7
     },
     {
@@ -351,7 +349,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 68,
-      "ms": 1075
+      "ms": 2070
     },
     {
       "query": "Agentic OS: Turning a Model Into a System",
@@ -360,8 +358,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 30,
-      "ms": 1854
+      "resultCount": 31,
+      "ms": 1345
     },
     {
       "query": "Obsidian: A Vault That Never Forgets and Never Lets You Repeat Yourself",
@@ -370,8 +368,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 42,
-      "ms": 1297
+      "resultCount": 41,
+      "ms": 1050
     },
     {
       "query": "What the hell is a loop, anyway?",
@@ -380,8 +378,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 69,
-      "ms": 1154
+      "resultCount": 70,
+      "ms": 1150
     },
     {
       "query": "stop typing use context7 in every prompt",
@@ -391,7 +389,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 21,
-      "ms": 1296
+      "ms": 1075
     },
     {
       "query": "github for prompts just got better",
@@ -400,8 +398,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 68,
-      "ms": 1006
+      "resultCount": 69,
+      "ms": 1076
     },
     {
       "query": "a harness that compiles itself",
@@ -410,8 +408,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 25,
-      "ms": 827
+      "resultCount": 24,
+      "ms": 845
     },
     {
       "query": "web scraping will never be the same",
@@ -421,7 +419,7 @@
       "mrr10": 0.5,
       "ndcg10": 0.6309297535714575,
       "resultCount": 51,
-      "ms": 622
+      "ms": 866
     },
     {
       "query": "microvms are the gift that keeps on giving",
@@ -431,7 +429,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 28,
-      "ms": 545
+      "ms": 643
     },
     {
       "query": "YOLO11 ships knowing 80 objects",
@@ -441,7 +439,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 18,
-      "ms": 1100
+      "ms": 1185
     },
     {
       "query": "Brain2Qwerty V1 is officially published",
@@ -451,7 +449,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 19,
-      "ms": 1063
+      "ms": 900
     },
     {
       "query": "a shared way for AI apps to plug into your data without custom code for every source",
@@ -460,8 +458,8 @@
       "recall10": 0,
       "mrr10": 0,
       "ndcg10": 0,
-      "resultCount": 41,
-      "ms": 1240
+      "resultCount": 40,
+      "ms": 1047
     },
     {
       "query": "reading a webpage by taking a screenshot instead of parsing the raw html",
@@ -470,8 +468,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 32,
-      "ms": 2027
+      "resultCount": 33,
+      "ms": 1546
     },
     {
       "query": "a coding tool that rewrites its own internal prompts and tools based on performance feedback",
@@ -480,8 +478,8 @@
       "recall10": 0,
       "mrr10": 0,
       "ndcg10": 0,
-      "resultCount": 43,
-      "ms": 1772
+      "resultCount": 44,
+      "ms": 1394
     },
     {
       "query": "storing and searching information by meaning using numeric representations instead of exact words",
@@ -491,7 +489,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 51,
-      "ms": 1204
+      "ms": 1003
     },
     {
       "query": "best local model to run on a Mac",
@@ -501,7 +499,7 @@
       "mrr10": 0.3333333333333333,
       "ndcg10": 0.4341602322113917,
       "resultCount": 51,
-      "ms": 1508
+      "ms": 1446
     },
     {
       "query": "best speech to text model",
@@ -510,8 +508,8 @@
       "recall10": 0.375,
       "mrr10": 0.5,
       "ndcg10": 0.3335840124774403,
-      "resultCount": 63,
-      "ms": 1031
+      "resultCount": 64,
+      "ms": 1094
     },
     {
       "query": "best vision language model for OCR",
@@ -520,8 +518,8 @@
       "recall10": 1,
       "mrr10": 0.3333333333333333,
       "ndcg10": 0.7367283992687399,
-      "resultCount": 44,
-      "ms": 1208
+      "resultCount": 45,
+      "ms": 924
     },
     {
       "query": "best open source embedding model",
@@ -531,7 +529,7 @@
       "mrr10": 0.5,
       "ndcg10": 0.654545534692224,
       "resultCount": 34,
-      "ms": 1270
+      "ms": 968
     },
     {
       "query": "best harness for running coding agents on local models",
@@ -541,7 +539,7 @@
       "mrr10": 1,
       "ndcg10": 0.4371994911049732,
       "resultCount": 26,
-      "ms": 1121
+      "ms": 1162
     },
     {
       "query": "which reranker should I use for RAG",
@@ -550,8 +548,8 @@
       "recall10": 0,
       "mrr10": 0,
       "ndcg10": 0,
-      "resultCount": 69,
-      "ms": 1259
+      "resultCount": 70,
+      "ms": 886
     },
     {
       "query": "best tool to scrape websites for LLMs",
@@ -561,7 +559,7 @@
       "mrr10": 1,
       "ndcg10": 0.949671989333555,
       "resultCount": 36,
-      "ms": 1544
+      "ms": 1146
     },
     {
       "query": "best open source text to speech model",
@@ -569,19 +567,19 @@
       "precision": "broad",
       "recall10": 0.75,
       "mrr10": 1,
-      "ndcg10": 0.7362062019621004,
+      "ndcg10": 0.7439577879448932,
       "resultCount": 46,
-      "ms": 913
+      "ms": 1031
     },
     {
       "query": "best framework for building AI agents",
       "class": "recommend",
       "precision": "broad",
-      "recall10": 0.625,
+      "recall10": 0.75,
       "mrr10": 1,
-      "ndcg10": 0.6524593195875754,
-      "resultCount": 74,
-      "ms": 1399
+      "ndcg10": 0.728602660304959,
+      "resultCount": 75,
+      "ms": 840
     },
     {
       "query": "most useful MCP servers for coding",
@@ -590,8 +588,8 @@
       "recall10": 0.5,
       "mrr10": 1,
       "ndcg10": 0.5274541611612878,
-      "resultCount": 62,
-      "ms": 951
+      "resultCount": 64,
+      "ms": 898
     },
     {
       "query": "cheapest LLM API for running agents",
@@ -601,7 +599,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 70,
-      "ms": 988
+      "ms": 821
     },
     {
       "query": "best design system for AI generated UI",
@@ -610,8 +608,8 @@
       "recall10": 0.42857142857142855,
       "mrr10": 1,
       "ndcg10": 0.5039399436761999,
-      "resultCount": 36,
-      "ms": 1078
+      "resultCount": 34,
+      "ms": 784
     },
     {
       "query": "karpathy",
@@ -621,7 +619,7 @@
       "mrr10": 1,
       "ndcg10": 0.8909510095528639,
       "resultCount": 46,
-      "ms": 879
+      "ms": 545
     },
     {
       "query": "boris cherny",
@@ -631,7 +629,7 @@
       "mrr10": 1,
       "ndcg10": 0.8653577550776692,
       "resultCount": 23,
-      "ms": 876
+      "ms": 497
     },
     {
       "query": "what does levelsio build",
@@ -641,7 +639,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 27,
-      "ms": 712
+      "ms": 639
     },
     {
       "query": "emilkowalski",
@@ -651,7 +649,7 @@
       "mrr10": 1,
       "ndcg10": 0.8611375561264454,
       "resultCount": 29,
-      "ms": 564,
+      "ms": 552,
       "author_p10": 0.9
     },
     {
@@ -662,7 +660,7 @@
       "mrr10": 1,
       "ndcg10": 0.424926013816671,
       "resultCount": 64,
-      "ms": 710,
+      "ms": 739,
       "author_p10": 0.3
     },
     {
@@ -673,7 +671,7 @@
       "mrr10": 1,
       "ndcg10": 0.8318477135310893,
       "resultCount": 24,
-      "ms": 496,
+      "ms": 466,
       "author_p10": 0.8
     },
     {
@@ -684,7 +682,7 @@
       "mrr10": 1,
       "ndcg10": 0.7663491917568946,
       "resultCount": 65,
-      "ms": 599,
+      "ms": 685,
       "author_p10": 0.8
     },
     {
@@ -695,7 +693,7 @@
       "mrr10": 1,
       "ndcg10": 0.5435228269698195,
       "resultCount": 66,
-      "ms": 544
+      "ms": 673
     },
     {
       "query": "minimal dark UI design",
@@ -704,8 +702,8 @@
       "recall10": 0.375,
       "mrr10": 0.5,
       "ndcg10": 0.3372352103225049,
-      "resultCount": 43,
-      "ms": 807
+      "resultCount": 44,
+      "ms": 643
     },
     {
       "query": "landing page design inspiration",
@@ -715,7 +713,7 @@
       "mrr10": 1,
       "ndcg10": 0.41918605213740834,
       "resultCount": 43,
-      "ms": 700
+      "ms": 995
     },
     {
       "query": "design tokens and color system",
@@ -724,8 +722,8 @@
       "recall10": 0.875,
       "mrr10": 1,
       "ndcg10": 0.8693552534644673,
-      "resultCount": 37,
-      "ms": 791
+      "resultCount": 36,
+      "ms": 745
     },
     {
       "query": "typography for interfaces",
@@ -735,7 +733,7 @@
       "mrr10": 1,
       "ndcg10": 0.5223367703586822,
       "resultCount": 45,
-      "ms": 1111
+      "ms": 1066
     },
     {
       "query": "smooth UI animation",
@@ -745,7 +743,7 @@
       "mrr10": 1,
       "ndcg10": 0.6582450939840574,
       "resultCount": 39,
-      "ms": 687
+      "ms": 1156
     },
     {
       "query": "3D hero section for a website",
@@ -755,7 +753,7 @@
       "mrr10": 1,
       "ndcg10": 0.5395253285830216,
       "resultCount": 41,
-      "ms": 851
+      "ms": 1022
     },
     {
       "query": "shadcn ui components",
@@ -764,8 +762,8 @@
       "recall10": 0.5,
       "mrr10": 1,
       "ndcg10": 0.5617919590538469,
-      "resultCount": 61,
-      "ms": 842
+      "resultCount": 60,
+      "ms": 795
     },
     {
       "query": "icon set for apps",
@@ -775,7 +773,7 @@
       "mrr10": 0.5,
       "ndcg10": 0.4864953894837984,
       "resultCount": 31,
-      "ms": 776
+      "ms": 670
     },
     {
       "query": "liquid glass glassmorphism effect",
@@ -785,7 +783,7 @@
       "mrr10": 1,
       "ndcg10": 0.7211689601674283,
       "resultCount": 41,
-      "ms": 1101
+      "ms": 962
     },
     {
       "query": "chart and data visualization design",
@@ -795,7 +793,7 @@
       "mrr10": 1,
       "ndcg10": 0.58341868454383,
       "resultCount": 28,
-      "ms": 1425
+      "ms": 664
     },
     {
       "query": "mobile app UI design",
@@ -805,7 +803,7 @@
       "mrr10": 0.3333333333333333,
       "ndcg10": 0.3942174932338048,
       "resultCount": 49,
-      "ms": 776
+      "ms": 902
     },
     {
       "query": "legjobb helyi modell Macen",
@@ -814,8 +812,8 @@
       "recall10": 0.375,
       "mrr10": 0.5,
       "ndcg10": 0.3586255783950199,
-      "resultCount": 57,
-      "ms": 1101
+      "resultCount": 59,
+      "ms": 726
     },
     {
       "query": "best local model on a Mac",
@@ -824,8 +822,8 @@
       "recall10": 0.5,
       "mrr10": 0.5,
       "ndcg10": 0.4394940028217226,
-      "resultCount": 44,
-      "ms": 914
+      "resultCount": 46,
+      "ms": 1030
     },
     {
       "query": "beszédfelismerő modell",
@@ -834,8 +832,8 @@
       "recall10": 0.875,
       "mrr10": 1,
       "ndcg10": 0.8954707052463012,
-      "resultCount": 83,
-      "ms": 912
+      "resultCount": 82,
+      "ms": 1293
     },
     {
       "query": "speech recognition model",
@@ -845,7 +843,7 @@
       "mrr10": 1,
       "ndcg10": 0.7457912185292983,
       "resultCount": 52,
-      "ms": 664
+      "ms": 850
     },
     {
       "query": "vektor adatbázis RAG-hoz",
@@ -855,7 +853,7 @@
       "mrr10": 1,
       "ndcg10": 0.3327372413301053,
       "resultCount": 68,
-      "ms": 940
+      "ms": 1288
     },
     {
       "query": "vector database for RAG",
@@ -864,8 +862,8 @@
       "recall10": 0.4,
       "mrr10": 1,
       "ndcg10": 0.44615333764087994,
-      "resultCount": 56,
-      "ms": 902
+      "resultCount": 57,
+      "ms": 888
     },
     {
       "query": "memória kódoló ágenseknek",
@@ -875,7 +873,7 @@
       "mrr10": 0.3333333333333333,
       "ndcg10": 0.21078558563971425,
       "resultCount": 47,
-      "ms": 809
+      "ms": 848
     },
     {
       "query": "memory for coding agents",
@@ -884,8 +882,8 @@
       "recall10": 0.375,
       "mrr10": 1,
       "ndcg10": 0.4772656487866461,
-      "resultCount": 46,
-      "ms": 861
+      "resultCount": 47,
+      "ms": 716
     },
     {
       "query": "dashboard dizájn",
@@ -894,8 +892,8 @@
       "recall10": 0.875,
       "mrr10": 1,
       "ndcg10": 0.8197765548215812,
-      "resultCount": 41,
-      "ms": 740
+      "resultCount": 42,
+      "ms": 706
     },
     {
       "query": "dashboard UI design",
@@ -904,8 +902,8 @@
       "recall10": 0.25,
       "mrr10": 1,
       "ndcg10": 0.41253177989255346,
-      "resultCount": 46,
-      "ms": 796
+      "resultCount": 47,
+      "ms": 743
     },
     {
       "query": "weboldalak adatainak kinyerése LLM-hez",
@@ -915,7 +913,7 @@
       "mrr10": 0.5,
       "ndcg10": 0.8232006379497264,
       "resultCount": 41,
-      "ms": 729
+      "ms": 777
     },
     {
       "query": "web scraping for LLMs",
@@ -925,7 +923,7 @@
       "mrr10": 1,
       "ndcg10": 0.8910635073822442,
       "resultCount": 39,
-      "ms": 846
+      "ms": 717
     },
     {
       "query": "saját MCP szerver építése",
@@ -935,7 +933,7 @@
       "mrr10": 0.5,
       "ndcg10": 0.5829485244140089,
       "resultCount": 67,
-      "ms": 766
+      "ms": 776
     },
     {
       "query": "build your own MCP server",
@@ -944,8 +942,8 @@
       "recall10": 0.75,
       "mrr10": 1,
       "ndcg10": 0.7606163843126554,
-      "resultCount": 57,
-      "ms": 885
+      "resultCount": 59,
+      "ms": 829
     },
     {
       "query": "AI ágensek kiértékelése",
@@ -954,8 +952,8 @@
       "recall10": 0.375,
       "mrr10": 0.5,
       "ndcg10": 0.3475406804124244,
-      "resultCount": 59,
-      "ms": 851
+      "resultCount": 54,
+      "ms": 937
     },
     {
       "query": "evaluating AI agents",
@@ -964,8 +962,8 @@
       "recall10": 0.25,
       "mrr10": 1,
       "ndcg10": 0.35079429740281753,
-      "resultCount": 67,
-      "ms": 969
+      "resultCount": 61,
+      "ms": 967
     },
     {
       "query": "prompt caching",
@@ -974,8 +972,8 @@
       "recall10": 0.4,
       "mrr10": 1,
       "ndcg10": 0.5531464700081437,
-      "resultCount": 66,
-      "ms": 995
+      "resultCount": 61,
+      "ms": 1003
     },
     {
       "query": "sandbox for running agent code",
@@ -985,7 +983,7 @@
       "mrr10": 1,
       "ndcg10": 0.9918291064614978,
       "resultCount": 40,
-      "ms": 1131
+      "ms": 973
     },
     {
       "query": "browser automation agent",
@@ -994,8 +992,8 @@
       "recall10": 0.75,
       "mrr10": 1,
       "ndcg10": 0.8358912271816661,
-      "resultCount": 65,
-      "ms": 1004
+      "resultCount": 67,
+      "ms": 912
     },
     {
       "query": "AI code review",
@@ -1004,8 +1002,8 @@
       "recall10": 0.125,
       "mrr10": 1,
       "ndcg10": 0.2529427027676571,
-      "resultCount": 51,
-      "ms": 1116
+      "resultCount": 50,
+      "ms": 1310
     },
     {
       "query": "knowledge graph RAG",
@@ -1015,7 +1013,7 @@
       "mrr10": 1,
       "ndcg10": 0.45973079002057343,
       "resultCount": 65,
-      "ms": 629
+      "ms": 803
     },
     {
       "query": "small models running on device",
@@ -1025,7 +1023,7 @@
       "mrr10": 1,
       "ndcg10": 0.8518203946983945,
       "resultCount": 58,
-      "ms": 1019
+      "ms": 892
     },
     {
       "query": "realtime voice agents",
@@ -1034,8 +1032,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 0.9752652438087495,
-      "resultCount": 44,
-      "ms": 893
+      "resultCount": 45,
+      "ms": 766
     },
     {
       "query": "letting an AI click around my web browser and fill in forms for me",
@@ -1044,8 +1042,8 @@
       "recall10": 0.75,
       "mrr10": 1,
       "ndcg10": 0.7494189885006797,
-      "resultCount": 51,
-      "ms": 1227
+      "resultCount": 50,
+      "ms": 1014
     },
     {
       "query": "making the assistant remember things between separate chats",
@@ -1054,8 +1052,8 @@
       "recall10": 0.625,
       "mrr10": 1,
       "ndcg10": 0.6265258279479395,
-      "resultCount": 64,
-      "ms": 1025
+      "resultCount": 63,
+      "ms": 1179
     },
     {
       "query": "running a language model on my phone without internet",
@@ -1064,8 +1062,8 @@
       "recall10": 0.625,
       "mrr10": 1,
       "ndcg10": 0.6954632078628533,
-      "resultCount": 70,
-      "ms": 1578
+      "resultCount": 71,
+      "ms": 1310
     },
     {
       "query": "turning a PDF into clean text an LLM can read",
@@ -1075,7 +1073,7 @@
       "mrr10": 1,
       "ndcg10": 0.8223538668023914,
       "resultCount": 29,
-      "ms": 891
+      "ms": 843
     },
     {
       "query": "an agent that keeps going in a loop until the tests pass",
@@ -1085,7 +1083,7 @@
       "mrr10": 0.14285714285714285,
       "ndcg10": 0.11305340175787204,
       "resultCount": 39,
-      "ms": 1588
+      "ms": 1283
     },
     {
       "query": "paying less by reusing the same prompt prefix across requests",
@@ -1095,7 +1093,7 @@
       "mrr10": 1,
       "ndcg10": 0.27487633291429087,
       "resultCount": 54,
-      "ms": 1025
+      "ms": 951
     },
     {
       "query": "how to install taskmaster AI globally with npm",
@@ -1105,7 +1103,7 @@
       "mrr10": 0.2,
       "ndcg10": 0.38685280723454163,
       "resultCount": 63,
-      "ms": 1304
+      "ms": 1463
     },
     {
       "query": "how did Steve double Alpha Social revenue",
@@ -1115,7 +1113,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 26,
-      "ms": 943
+      "ms": 997
     },
     {
       "query": "papers using GRPO group relative policy optimization",
@@ -1125,7 +1123,7 @@
       "mrr10": 0.5,
       "ndcg10": 0.6309297535714575,
       "resultCount": 29,
-      "ms": 941
+      "ms": 651
     },
     {
       "query": "adding balance back to creator dashboard",
@@ -1134,8 +1132,8 @@
       "recall10": 1,
       "mrr10": 0.5,
       "ndcg10": 0.6309297535714575,
-      "resultCount": 59,
-      "ms": 1106
+      "resultCount": 60,
+      "ms": 939
     },
     {
       "query": "how to use Codex plugins and automations",
@@ -1145,7 +1143,7 @@
       "mrr10": 0.25,
       "ndcg10": 0.43067655807339306,
       "resultCount": 68,
-      "ms": 1053
+      "ms": 1063
     },
     {
       "query": "how to fix OAuth redirect back into mobile app",
@@ -1154,8 +1152,8 @@
       "recall10": 1,
       "mrr10": 0.125,
       "ndcg10": 0.31546487678572877,
-      "resultCount": 28,
-      "ms": 799
+      "resultCount": 27,
+      "ms": 888
     },
     {
       "query": "Claude solving math steps internally J-space",
@@ -1165,7 +1163,7 @@
       "mrr10": 1,
       "ndcg10": 1,
       "resultCount": 45,
-      "ms": 1279
+      "ms": 1175
     },
     {
       "query": "how to preview UI directly inside Cursor browser",
@@ -1175,7 +1173,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 29,
-      "ms": 1091
+      "ms": 983
     },
     {
       "query": "how many more PRs merged per week with projects",
@@ -1185,7 +1183,7 @@
       "mrr10": 0.3333333333333333,
       "ndcg10": 0.5,
       "resultCount": 34,
-      "ms": 552
+      "ms": 951
     },
     {
       "query": "how to set openai api key for snapai",
@@ -1195,7 +1193,7 @@
       "mrr10": 0.3333333333333333,
       "ndcg10": 0.5,
       "resultCount": 30,
-      "ms": 1019
+      "ms": 1280
     },
     {
       "query": "how to create digital twin in AI Studio",
@@ -1204,8 +1202,8 @@
       "recall10": 1,
       "mrr10": 1,
       "ndcg10": 1,
-      "resultCount": 32,
-      "ms": 982
+      "resultCount": 33,
+      "ms": 1373
     },
     {
       "query": "how much internal code does Claude merge at Anthropic",
@@ -1215,7 +1213,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 47,
-      "ms": 1130
+      "ms": 933
     },
     {
       "query": "browser automation demo creating product page variant",
@@ -1225,7 +1223,7 @@
       "mrr10": 0,
       "ndcg10": 0,
       "resultCount": 40,
-      "ms": 830
+      "ms": 972
     },
     {
       "query": "text editor alternate words arrow key inline",
@@ -1235,7 +1233,7 @@
       "mrr10": 0.25,
       "ndcg10": 0.43067655807339306,
       "resultCount": 33,
-      "ms": 944
+      "ms": 611
     }
   ]
 }
