@@ -495,3 +495,10 @@ videos have speech, the rest are silent or music. Two transcript problems:
    video description now states `speech: talk | music | none` (it sees frames + the excerpt); "music"
    drops the transcript. `trDropped` records why.
 `scripts/rescore-transcripts.mjs` re-scored the 381 earlier transcripts locally (no paid calls).
+
+**Backfill finished (3 Dec 2026).** 3,889/3,902 videos (13 new ones wait for the next run), 44 deleted,
+0 retryable errors; ~$3.97 for images + videos. Transcripts: 1,118 kept, confidence p10 0.982. Lyrics
+were still in: parakeet transcribes a music bed as confidently as a narrator (lyrics 0.92–0.965,
+real speech 0.91–0.99), so `scripts/classify-transcripts.mjs` asked a small model "talk or music?" for
+each transcript opening (20 per call, $0.018 total): 30 dropped as music, ~24 clearly lyrics and ~5
+spoken voice-overs caught by mistake (their descriptions stay). Checked transcripts carry `tr.kind`.
