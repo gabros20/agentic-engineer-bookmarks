@@ -2582,5 +2582,159 @@
         "note": "@vercel_dev: \"fx v0.0.16 This version has better prompt caching and smaller downloads &amp; binaries. • \" (Better prompt caching reduces uncached input tokens)"
       }
     ]
+  },
+  {
+    "query": "how to install taskmaster AI globally with npm",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1910686250572333373",
+        "note": "@elie2222 video: The transcript gives the specific install command 'npm install global and then taskmaster AI', a concrete technique not mentioned in the post t"
+      }
+    ]
+  },
+  {
+    "query": "how did Steve double Alpha Social revenue",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2119829366758604963",
+        "note": "@spisallyouneed video: The transcript contains a specific claim that Steve took Alpha Social's monthly revenue from $3,600 to $8,307 within a quarter via cold e"
+      }
+    ]
+  },
+  {
+    "query": "papers using GRPO group relative policy optimization",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2056366395605078252",
+        "note": "@NielsRogge video: The transcript specifically mentions tagging papers with methods like GRPO (group relative policy optimization) and finding all papers that u"
+      }
+    ]
+  },
+  {
+    "query": "adding balance back to creator dashboard",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1825884633860362303",
+        "note": "@shl video: The transcript discusses restoring a balance section to the dashboard for creators, a specific product decision not mentioned in the post text about"
+      }
+    ]
+  },
+  {
+    "query": "how to use Codex plugins and automations",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2051357610222239745",
+        "note": "@HeyZaraKhan video: The transcript promises demos of plugins and automations, a specific technique not mentioned in the post text."
+      }
+    ]
+  },
+  {
+    "query": "how to fix OAuth redirect back into mobile app",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1881783480138571997",
+        "note": "@NoCodeProCode video: The transcript discusses OAuth-related issues where navigating back into the app after authentication is solved by the synchronization fea"
+      }
+    ]
+  },
+  {
+    "query": "Claude solving math steps internally J-space",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2074185348142280912",
+        "note": "@AnthropicAI video: The transcript describes an experiment where Claude answers a math problem without showing steps but internally lights up 21, 42, 49 in the "
+      }
+    ]
+  },
+  {
+    "query": "how to preview UI directly inside Cursor browser",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1934182674031366510",
+        "note": "@jasonzhou1993 video: The transcript explains using Command+Shift+P and 'simple browser' to preview the UI inside Cursor, a specific technique not mentioned in "
+      }
+    ]
+  },
+  {
+    "query": "how many more PRs merged per week with projects",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2098162488013455784",
+        "note": "@cursor_ai video: The transcript states a specific metric — users of projects have about 6x more PRs merged per week — which is not mentioned in the post text."
+      }
+    ]
+  },
+  {
+    "query": "how to set openai api key for snapai",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1936839426610512189",
+        "note": "@betomoedano video: The transcript explains configuring the OpenAI API key via 'snapai config API key', a specific setup detail not mentioned in the post text."
+      }
+    ]
+  },
+  {
+    "query": "how to create digital twin in AI Studio",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "1960341965398225295",
+        "note": "@joshua_xu_ video: The transcript gives step-by-step instructions (My Avatar tab, Create New Avatar, then AI Studio) that are absent from the post text, so a us"
+      }
+    ]
+  },
+  {
+    "query": "how much internal code does Claude merge at Anthropic",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2116255352438329556",
+        "note": "@halvenruns video: The transcript states over 80% of internal Anthropic code is merged by Claude, a specific statistic not mentioned in the post text."
+      }
+    ]
+  },
+  {
+    "query": "browser automation demo creating product page variant",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2057956277427589160",
+        "note": "@fitchmultz video: The transcript describes using browser automation to open Promo Studio and create a new product page variant, a specific technique not mentio"
+      }
+    ]
+  },
+  {
+    "query": "text editor alternate words arrow key inline",
+    "class": "video-speech",
+    "precision": "broad",
+    "relevant": [
+      {
+        "id": "2105403067793584590",
+        "note": "@jasonfried video: The transcript describes scrolling through alternate word versions with arrow keys shown inline in context, a specific technique not mentione"
+      }
+    ]
   }
 ]

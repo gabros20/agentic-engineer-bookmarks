@@ -509,5 +509,103 @@
       "context engineering for LLMs prompt design retrieval augmentation",
       "context engineering techniques for RAG and agent tool use"
     ]
+  },
+  "adding balance back to creator dashboard": {
+    "translation": null,
+    "rewrites": [
+      "reintroducing balance metrics to creator dashboard",
+      "creator dashboard restore balance display accounting"
+    ]
+  },
+  "how to set openai api key for snapai": {
+    "translation": null,
+    "rewrites": [
+      "OpenAI API key setup for SnapAI environment variables credentials",
+      "SnapAI OpenAI key configuration .env"
+    ]
+  },
+  "how did Steve double Alpha Social revenue": {
+    "translation": null,
+    "rewrites": [
+      "Steve double Alpha Social revenue strategy AI",
+      "Alpha Social revenue growth Steve doubling tactics"
+    ]
+  },
+  "how to fix OAuth redirect back into mobile app": {
+    "translation": null,
+    "rewrites": [
+      "OAuth redirect URI issues mobile deep linking troubleshooting",
+      "mobile OAuth redirect fails app redirect back handling"
+    ]
+  },
+  "how to install taskmaster AI globally with npm": {
+    "translation": null,
+    "rewrites": [
+      "install Taskmaster AI package globally via npm cli",
+      "Taskmaster AI npm global install requirements"
+    ]
+  },
+  "papers using GRPO group relative policy optimization": {
+    "translation": null,
+    "rewrites": [
+      "GRPO group relative policy optimization research papers",
+      "group relative policy optimization GRPO reinforcement learning paper"
+    ]
+  },
+  "how to use Codex plugins and automations": {
+    "translation": null,
+    "rewrites": [
+      "Codex plugins automations workflow setup",
+      "GitHub Copilot/Codex plugins automation examples agent tools"
+    ]
+  },
+  "how to create digital twin in AI Studio": {
+    "translation": null,
+    "rewrites": [
+      "AI Studio digital twin creation steps agentic workflows LLM tools",
+      "build a digital twin in Google AI Studio simulation modeling setup"
+    ]
+  },
+  "how many more PRs merged per week with projects": {
+    "translation": null,
+    "rewrites": [
+      "PR merge velocity per week with projects",
+      "weekly PRs merged throughput for project repositories"
+    ]
+  },
+  "Claude solving math steps internally J-space": {
+    "translation": null,
+    "rewrites": [
+      "Claude internal reasoning math chain-of-thought J-space",
+      "Claude compute math internally without showing steps J-space"
+    ]
+  },
+  "text editor alternate words arrow key inline": {
+    "translation": null,
+    "rewrites": [
+      "text editor synonyms inline navigation arrow keys",
+      "IDE editor alternatives inline cursor movement arrow keys"
+    ]
+  },
+  "how to preview UI directly inside Cursor browser": {
+    "translation": null,
+    "rewrites": [
+      "Cursor browser UI preview embed live preview workflow",
+      "Cursor UI preview inside browser devtools preview"
+    ]
+  },
+  "browser automation demo creating product page variant": {
+    "translation": null,
+    "rewrites": [
+      "AI agent browser automation demo product page variant generation",
+      "Playwright Selenium script product page A/B variant rendering demo"
+    ]
+  },
+  "how much internal code does Claude merge at Anthropic": {
+    "translation": null,
+    "rewrites": [
+      "Claude internal code merging amount at Anthropic",
+      "Claude codebase merging methodology and LOC quantity Anthropic"
+    ]
   }
 }

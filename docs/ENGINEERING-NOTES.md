@@ -502,3 +502,18 @@ were still in: parakeet transcribes a music bed as confidently as a narrator (ly
 real speech 0.91–0.99), so `scripts/classify-transcripts.mjs` asked a small model "talk or music?" for
 each transcript opening (20 per call, $0.018 total): 30 dropped as music, ~24 clearly lyrics and ~5
 spoken voice-overs caught by mistake (their descriptions stay). Checked transcripts carry `tr.kind`.
+
+**Video speech searchable: the "vector" part ships (3 Dec 2026).** New eval class `video-speech`: 14
+known-item queries a small model wrote from what is SAID in a video, avoiding the post's own words
+("how much internal code does Claude merge at Anthropic"). Same data, same labels:
+
+| class | lunr + rerank | + vector |
+|---|---|---|
+| video-speech | 0.43 / 0.32 | **0.79 / 0.39** |
+| visual | 0.47 / 0.83 | **0.54 / 0.86** |
+| recommend | 0.52 | 0.54 |
+| paraphrase | 0.47 | 0.41 |
+| overall (106 q) | 0.585 / 0.696 | **0.637 / 0.720** |
+
+Cost: 22.4k vectors (bin 23 MB), lunr 55 MB (the media fields doubled it), engine heap ~525 MB, CPU per
+search ~120 ms exact / ~320 ms broad (M3 Pro), end-to-end p50 ~1 s (unchanged: model calls dominate).

@@ -105,8 +105,11 @@ export function attachMediaInfo(posts, sidecarPath) {
  */
 // lunr + rerank since 2 Dec 2026 (eval with image-aware labels: overall recall@10 0.610 → 0.625,
 // MRR 0.736 → 0.743; visual 0.44 → 0.50, recommend 0.48 → 0.52, en-topic 0.62 → 0.65; no class down
-// > 0.05). "vector" is not tested yet (it also carries the video transcripts).
-const DEFAULT_MEDIA_PARTS = ["lunr", "rerank"];
+// > 0.05).
+// + "vector" since 3 Dec 2026 (one embedding per description + video transcript chunks): overall
+// recall@10 0.585 → 0.637, MRR 0.696 → 0.720; video-speech (known-item queries by what is SAID)
+// 0.43 → 0.79, visual 0.47 → 0.54; paraphrase −0.06. Index 22.4k vectors, lunr 55 MB.
+const DEFAULT_MEDIA_PARTS = ["lunr", "rerank", "vector"];
 function mediaParts() {
   const raw = process.env.XB_MEDIA_INDEX;
   if (raw === undefined || raw === "") return new Set(DEFAULT_MEDIA_PARTS);
